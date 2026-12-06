@@ -496,7 +496,7 @@ window.addEventListener("error", e => { const m = (e.message || "Error") + (e.li
 window.addEventListener("unhandledrejection", e => rrErrs.push("Promise: " + (e.reason && e.reason.message || e.reason)));
 setTimeout(() => { const a = document.getElementById("app"); if (a && !a.children.length) rrFail("The app didn't start. " + (rrErrs[0] || "No error was reported.")); }, 3000);
 </script>
-<script src="data.js?v=19"></script>
+<script src="data.js?v=20"></script>
 <script>if (!window.RR_DATA) { rrFail("The meal data didn't load. Check your internet, then tap Reload."); throw new Error("data.js missing"); }</script><script>
 "use strict";
 /* ================= PLAN ================= */
@@ -543,20 +543,22 @@ const STR = {
   tri:  {name:"Overhead triceps", img:"img/st-tri.jpg", side:"arm", how:"Reach one hand down your upper back; the other hand eases that elbow back."},
   neck: {name:"Neck side stretch", img:"img/st-neck.jpg", side:"side", how:"Tilt your ear toward your shoulder, hand resting lightly on your head — no pulling."},
 };
-const HOLD = {warm:20, cool:30};
+const HOLD = {warm:20, cool:30, rest:30};
 const STRETCH = {
   rehab:{warm:["ham","calf","quad","hip"], cool:["ham","quad","fig4","it","k2c"]},
   upper:{warm:["xbody","tri","neck","door"], cool:["door","xbody","tri","neck","ham","calf"]},
+  rest: {rest:["ham","calf","quad","hip","fig4","k2c","door","neck"]},   // rest days: whole-body recovery stretch
 };
 const GRP = {warm:{title:"Warm-up stretch", when:"Before", emo:"🌅", sub:"Before your workout · gentle 20 s holds wake the muscles up"},
-             cool:{title:"Cool-down stretch", when:"After", emo:"🌙", sub:"After your workout · 30 s holds ease tight muscles"}};
+             cool:{title:"Cool-down stretch", when:"After", emo:"🌙", sub:"After your workout · 30 s holds ease tight muscles"},
+             rest:{title:"Rest-day stretch", when:"Recovery", emo:"🧘", sub:"Rest day · slow 30 s holds keep your knees and hips loose"}};
 const PLAN = {
   rehab:{tag:"Knee rehab", title:"Knee Rehab", sub:"Build the muscles that protect your knees.", ex:["quad","slr","bridge","clam"]},
   upper:{tag:"Upper body", title:"Upper Body", sub:"Seated & standing — zero load on your knees.", ex:["wallpush","press","row","curl","triceps"]},
-  rest: {tag:"Recovery", title:"Rest Day", sub:"Recovery is part of the plan. Ice if your knees feel sore.", ex:[]},
+  rest: {tag:"Recovery", title:"Rest Day", sub:"Recovery is part of the plan — a gentle stretch, and ice if your knees feel sore.", ex:[]},
   walk: {tag:"Active rest", title:"Easy Walk", sub:"Flat ground, easy pace — only if it's pain-free.", ex:[]},
 };
-for (const k in STR) for (const g of ["warm","cool"])
+for (const k in STR) for (const g of ["warm","cool","rest"])
   EX[g[0] + "_" + k] = Object.assign({}, STR[k], {stretch:g, reps:1, sets:1, rest:0, phases:[["Stretch & hold", HOLD[g], "stretch"]]});
 const grpIds = (type, g) => (STRETCH[type] ? STRETCH[type][g] : []).map(k => g[0] + "_" + k);
 const grpDone = (d, g) => { const ids = grpIds(dayOf(d).type, g), lg = peek(d); return ids.length > 0 && ids.every(id => lg.ex[id]); };
@@ -874,7 +876,7 @@ function calcStreak(){
 function startWorkout(only){
   const type = dayOf(sel).type, lg = L(sel);
   let list;
-  if (only === "warm" || only === "cool") list = grpIds(type, only);
+  if (GRP[only]) list = grpIds(type, only);
   else if (only) list = [only];
   else {
     const left = PLAN[type].ex.filter(id => !lg.ex[id]), again = !left.length;
@@ -883,7 +885,7 @@ function startWorkout(only){
       .concat(again || !grpDone(sel, "cool") ? grpIds(type, "cool") : []);
   }
   const steps = list.flatMap((id, i) => buildEx(id, i === 0));
-  startProgram(steps, {kind: only && only !== "warm" && only !== "cool" ? "single" : only ? "stretch" : "workout"});
+  startProgram(steps, {kind: GRP[only] ? "stretch" : only ? "single" : "workout"});
 }
 function startWalk(){ const m = S.settings.walk;
   startProgram([{t:"ready", secs:5, kind:"ready", label:"Get ready", title:"Easy walk", meta:`${m} minutes · easy pace`},
@@ -932,10 +934,13 @@ function viewToday(){
     h += `<div class="chips">${[15,20,30].map(m=>`<button class="chip ${S.settings.walk===m?"on":""}" data-walk="${m}">${m} min</button>`).join("")}</div>
           <button class="bigbtn" id="walk">${lg.ex.walk ? "✓&nbsp; Walk done — go again" : "▶&nbsp; Start walk"}</button>`;
   } else {
-    h += `<button class="bigbtn ghost" id="ice">🧊&nbsp; Ice timer · 15 min</button>`;
+    const rIds = grpIds(day.type, "rest");
+    if (rIds.length) h += `<button class="bigbtn" data-sgo="rest">${grpDone(sel, "rest") ? "✓&nbsp; Stretched — go again" : `🧘&nbsp; Start stretch · ~${fmtMin(rIds.reduce((s,id)=>s + exSecs(id), 0))}`}</button>`;
+    h += `<button class="bigbtn ghost" id="ice" style="margin-top:10px">🧊&nbsp; Ice timer · 15 min</button>`;
   }
   h += `</div>`;
   h += checkinCard(lg);
+  if (!P.ex.length && grpIds(day.type, "rest").length) h += `<div class="sec-t"><h2>Stretching</h2><span>tap for how-to</span></div>` + stretchRow("rest", day.type, lg);
   if (P.ex.length){
     h += `<div class="sec-t"><h2>Exercises</h2><span>tap for how-to</span></div>`;
     h += stretchRow("warm", day.type, lg);
@@ -1385,6 +1390,7 @@ $("app").addEventListener("click", e => {
     if (lg.water > was){ beep(660, 60, .12); if (was < WATER_GOAL && lg.water >= WATER_GOAL) toast("3 L — fully hydrated! 💧"); else if (Math.floor(lg.water / BOTTLE) > Math.floor(was / BOTTLE)) toast("Bottle finished 💪"); else toast(`+${fmtL(lg.water - was)} · ${fmtL(lg.water)} today`); }
     return; }
   if ((el = q("[data-gchk]"))){ const g = el.dataset.gchk, on = !grpDone(sel, g); setGrp(g, on); if (on){ beep(880,80); toast("Stretched ✓"); } return; }
+  if ((el = q("[data-sgo]"))) return startWorkout(el.dataset.sgo);
   if ((el = q("[data-grp]"))){ stretchSheet(el.dataset.grp); return; }
   if ((el = q("[data-meal]"))){ recipeSheet(+el.dataset.meal); return; }
   if ((el = q("[data-ex]"))){ exSheet(el.dataset.ex); return; }
