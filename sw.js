@@ -1,6 +1,6 @@
 // Rep Rhythm offline cache. Bump VERSION whenever any app file changes.
-const VERSION = "rr-v24";
-const FILES = ["./", "index.html", "data.js?v=24", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png",
+const VERSION = "rr-v25";
+const FILES = ["./", "index.html", "data.js?v=25", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png",
   "img/quad.jpg", "img/slr.jpg", "img/bridge.jpg", "img/clam.jpg", "img/wallpush.jpg",
   "img/press.jpg", "img/row.jpg", "img/curl.jpg", "img/triceps.jpg",
   "img/st-ham.jpg", "img/st-calf.jpg", "img/st-quad.jpg", "img/st-hip.jpg", "img/st-fig4.jpg", "img/st-it.jpg",

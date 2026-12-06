@@ -180,6 +180,34 @@ input,textarea{user-select:text;-webkit-user-select:text}
 .w7 .d{font-size:10.5px;color:var(--dim);font-weight:700}
 .w7 .c.on .b{background:linear-gradient(#8CC4FF,#2F7BF6)}
 .w7 .c.on .v,.w7 .c.on .d{color:#cfe3ff}
+/* intermittent fasting */
+.fastc{background:linear-gradient(135deg,rgba(140,108,255,.2),rgba(140,108,255,.04) 62%),var(--card);border-color:rgba(140,108,255,.32)}
+.fastc.open{background:linear-gradient(135deg,rgba(31,199,166,.2),rgba(31,199,166,.04) 62%),var(--card);border-color:rgba(31,199,166,.32)}
+.fc-grid{display:grid;grid-template-columns:118px 1fr;gap:16px;align-items:center}
+.fc-dial svg{width:118px;height:118px;display:block}
+.fc-k{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#C9B8FF}
+.fastc.open .fc-k{color:#8FF0D9}
+.fc-v{font-size:15px;color:#cfd8ea;margin-top:4px;line-height:1.35}
+.fc-big{font-size:28px;font-weight:850;letter-spacing:-.6px;margin-top:2px;font-variant-numeric:tabular-nums}
+.fc-meals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.fc-meals div{background:rgba(255,255,255,.06);border-radius:14px;padding:9px 11px}
+.fc-meals small{display:block;font-size:11px;color:var(--mut);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.fc-meals b{font-size:16px;font-variant-numeric:tabular-nums}
+.fc-note{font-size:12.5px;color:var(--mut);line-height:1.45;margin-top:12px}
+.fastoff{display:flex;align-items:center;gap:12px}
+.fastoff .fo-ic{width:46px;height:46px;border-radius:14px;background:rgba(140,108,255,.16);display:grid;place-items:center;font-size:22px;flex:none}
+.fastoff .go{font-size:13px;font-weight:800;color:#C9B8FF;background:rgba(140,108,255,.16);padding:7px 12px;border-radius:99px;white-space:nowrap}
+.fopt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.fopt button{display:flex;align-items:center;gap:10px;padding:10px;border-radius:18px;background:var(--card2);color:#fff;text-align:left;border:1.5px solid transparent;transition:.15s}
+.fopt button svg{width:54px;height:54px;flex:none}
+.fopt button b{display:block;font-size:17px;letter-spacing:-.3px}
+.fopt button span{display:block;font-size:11.5px;color:var(--mut);margin-top:1px;line-height:1.3}
+.fopt button.on{border-color:#8C6CFF;background:linear-gradient(140deg,rgba(140,108,255,.32),rgba(75,45,184,.25))}
+.fopt button.on span{color:#E5DDFF}
+.fopt button:active{transform:scale(.97)}
+.ftime{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.ftime button{padding:11px 0;border-radius:12px;background:var(--card2);color:#cfd8ea;font-weight:750;font-size:14px}
+.ftime button.on{background:#fff;color:#2A1A6B}
 .bk-ic{width:46px;height:46px;border-radius:14px;background:rgba(98,168,255,.14);display:grid;place-items:center;font-size:22px;flex:none}
 .bk-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .bk-row button{padding:13px 8px;border-radius:14px;font-weight:800;font-size:15px;background:linear-gradient(140deg,#2F7BF6,#1F3FA8);color:#fff}
@@ -515,7 +543,7 @@ window.addEventListener("error", e => { const m = (e.message || "Error") + (e.li
 window.addEventListener("unhandledrejection", e => rrErrs.push("Promise: " + (e.reason && e.reason.message || e.reason)));
 setTimeout(() => { const a = document.getElementById("app"); if (a && !a.children.length) rrFail("The app didn't start. " + (rrErrs[0] || "No error was reported.")); }, 3000);
 </script>
-<script src="data.js?v=24"></script>
+<script src="data.js?v=25"></script>
 <script>if (!window.RR_DATA) { rrFail("The meal data didn't load. Check your internet, then tap Reload."); throw new Error("data.js missing"); }</script><script>
 "use strict";
 /* ================= PLAN ================= */
@@ -584,7 +612,12 @@ const grpIds = (type, g) => ((STRETCH[type] && STRETCH[type][g]) || []).map(k =>
 const grpDone = (d, g) => { const ids = grpIds(dayOf(d).type, g), lg = peek(d); return ids.length > 0 && ids.every(id => lg.ex[id]); };
 const D = window.RR_DATA;
 const DAYS3 = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-const NM = 3;   // meals per day: breakfast, lunch, dinner (snack removed)
+let NM = 3;   // meals per day: breakfast, lunch, dinner — 2 when intermittent fasting is on (breakfast skipped)
+/* intermittent fasting: meals only. S.settings.fast = "off" | "14:10" | "16:8" | "18:6", fastFrom = hour the eating window opens */
+const FAST = {"14:10":10, "16:8":8, "18:6":6};
+const fastOn = () => !!FAST[S.settings.fast];
+const mealOn = i => !(fastOn() && +i === 0);
+const setNM = () => { NM = fastOn() ? 2 : 3; };
 
 /* ================= STORE ================= */
 const KEY = "repRhythm.v1";
@@ -601,7 +634,8 @@ for (const k in S.log){ const v = S.log[k];
   if (!v.meals || typeof v.meals !== "object") v.meals = {};
   if (typeof v.water !== "number") v.water = 0;
   if (typeof v.sec !== "number") v.sec = 0; }
-S.settings = Object.assign({voice:true,count:true,beep:true,min:30,max:70,walk:20,goal:90}, S.settings);
+S.settings = Object.assign({voice:true,count:true,beep:true,min:30,max:70,walk:20,goal:90,fast:"off",fastFrom:12}, S.settings);
+setNM();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ STORE_OK = false; } };
 const iso = d => { const z = new Date(d); z.setMinutes(z.getMinutes() - z.getTimezoneOffset()); return z.toISOString().slice(0,10); };
 const today = () => { const d = new Date(); d.setHours(12,0,0,0); return d; };
@@ -624,7 +658,7 @@ const QUAL = {good:["🥗","Healthy"], ok:["😐","Okay"], treat:["🍔","Treat"
 const REASONS = [["😶","Not hungry"],["⏰","No time"],["🌙","Fasting"],["🤷","Forgot"]];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function mealCounts(d){ const lg = peek(d), c = {eat:0, swap:0, skip:0, treat:0};
-  dayOf(d).meals.forEach((m,i) => { const st = mstate(lg,i); if (!st) return; c[st.s]++; if (st.s === "swap" && st.q === "treat") c.treat++; }); return c; }
+  dayOf(d).meals.forEach((m,i) => { if (!mealOn(i)) return; const st = mstate(lg,i); if (!st) return; c[st.s]++; if (st.s === "swap" && st.q === "treat") c.treat++; }); return c; }
 const mealsLogged = d => { const c = mealCounts(d); return c.eat + c.swap + c.skip; };
 function mealSummary(d){ const c = mealCounts(d), parts = [];
   if (c.eat) parts.push(`${c.eat} eaten`); if (c.swap) parts.push(`${c.swap} swapped`); if (c.skip) parts.push(`${c.skip} skipped`);
@@ -977,7 +1011,7 @@ function viewToday(){
   }
   // food preview
   h += `<div class="sec-t"><h2>Today's food</h2><span>${mealSummary(sel)}</span></div>`;
-  h += day.meals.map((m,i) => mealCard(m, i, lg, false)).join("");
+  h += mealsList(day, lg, false);
   h += waterCard(lg);
   h += `<div class="safety" style="margin-top:14px">⚠️ <div>Only once a doctor or physio says it's OK. Stop if anything hurts, clicks painfully or swells.</div></div>`;
   return h;
@@ -1002,6 +1036,61 @@ function stretchSheet(g){
   $("sheetDone").onclick = () => { setGrp(g, !done); closeSheet(); toast(done ? "Unticked" : "Stretched ✓"); };
 }
 function setGrp(g, on){ const lg = L(sel); grpIds(dayOf(sel).type, g).forEach(id => { if (on) lg.ex[id] = 1; else delete lg.ex[id]; }); save(); render(); }
+const hm = x => `${String(((x % 24) + 24) % 24).padStart(2,"0")}:00`;
+const fmtHM = m => m >= 60 ? `${Math.floor(m/60)}h ${String(m%60).padStart(2,"0")}m` : `${m} min`;
+// 24-hour dial: midnight at the top, teal arc = eating window, purple = fasting, white dot = now
+function dialSVG(F, W, size, now, label, sub){
+  const c = size/2, r = size/2 - size*0.09, sw = size*0.11, C = 2*Math.PI*r;
+  const pt = (h, rr) => { const a = (h/24)*2*Math.PI - Math.PI/2; return [c + rr*Math.cos(a), c + rr*Math.sin(a)]; };
+  let s = `<svg viewBox="0 0 ${size} ${size}"><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${W ? "rgba(140,108,255,.55)" : "rgba(255,255,255,.12)"}" stroke-width="${sw}"/>`;
+  if (W) s += `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#1FC7A6" stroke-width="${sw}" stroke-dasharray="${(C*W/24).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-C*F/24).toFixed(2)}" transform="rotate(-90 ${c} ${c})"/>`;
+  if (size > 80) [0,6,12,18].forEach(q => { const [x, y] = pt(q, r - sw*1.2);
+    s += `<text x="${x.toFixed(1)}" y="${(y + size*0.026).toFixed(1)}" text-anchor="middle" font-size="${size*0.072}" fill="rgba(255,255,255,.38)" font-weight="700">${q}</text>`; });
+  if (now !== undefined){ const [x, y] = pt(now, r); s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(sw*0.62).toFixed(1)}" fill="#fff" stroke="#0B1530" stroke-width="2"/>`; }
+  if (label) s += `<text x="${c}" y="${(c + (sub ? 0 : size*0.06)).toFixed(1)}" text-anchor="middle" font-size="${size*0.16}" font-weight="850" fill="#fff">${label}</text>`;
+  if (sub) s += `<text x="${c}" y="${(c + size*0.13).toFixed(1)}" text-anchor="middle" font-size="${size*0.08}" font-weight="700" fill="rgba(255,255,255,.55)">${sub}</text>`;
+  return s + `</svg>`;
+}
+function fastState(){
+  const W = FAST[S.settings.fast], F = S.settings.fastFrom, d = new Date(), mins = d.getHours()*60 + d.getMinutes(), a = F*60, b = (F + W)*60;
+  const inW = mins >= a && mins < b, left = inW ? b - mins : (mins < a ? a - mins : a + 1440 - mins);
+  return {W, F, inW, left, now: mins/60};
+}
+function fastCard(){
+  const st = fastState();
+  return `<div class="card fastc ${st.inW ? "open" : ""}" data-fast="1" id="fastCard">
+    <div class="fc-grid"><div class="fc-dial">${dialSVG(st.F, st.W, 118, st.now, S.settings.fast, st.inW ? "eating" : "fasting")}</div>
+      <div><div class="fc-k">${st.inW ? "🍽️ Eating window open" : "🌙 Fasting now"}</div>
+        <div class="fc-big">${fmtHM(st.left)}</div>
+        <div class="fc-v">${st.inW ? `until the window closes at ${hm(st.F + st.W)}` : `until you can eat at ${hm(st.F)}`}</div></div></div>
+    <div class="fc-meals"><div><small>🥗 Lunch</small><b>${hm(st.F)}</b></div><div><small>🍽 Dinner by</small><b>${hm(st.F + st.W - 1)}</b></div></div>
+    <div class="fc-note">Breakfast is skipped. While fasting: water, black coffee, plain tea. Add 1 extra egg or a bigger palm of protein to lunch.</div></div>`;
+}
+function mealsList(day, lg, withToggle){
+  if (fastOn()) return fastCard() + day.meals.map((m,i) => mealOn(i) ? mealCard(m, i, lg, false) : "").join("");
+  return (withToggle ? `<div class="card fastoff" data-fast="1"><div class="fo-ic">🌙</div><div style="flex:1;min-width:0"><b>Intermittent fasting</b>
+      <div style="color:var(--mut);font-size:13px;margin-top:2px">Off · 3 meals a day</div></div><span class="go">Set up ›</span></div>` : "")
+    + day.meals.map((m,i) => mealCard(m, i, lg, false)).join("");
+}
+const FOPTS = [["off","Off","3 meals a day"],["14:10","14:10","Gentle start"],["16:8","16:8","Most popular"],["18:6","18:6","Advanced"]];
+function fastSheet(){
+  const s = S.settings, W = FAST[s.fast];
+  openSheet(`<div style="font-size:40px;line-height:1">🌙</div><h3 style="margin-top:8px">Intermittent fasting</h3>
+    <div style="color:var(--mut);font-size:14px;line-height:1.5">Eat only inside a daily window. Changes your meals only — workouts stay the same.</div>
+    <div class="fopt">${FOPTS.map(([k, a, b]) => `<button class="${s.fast === k ? "on" : ""}" data-fset="${k}">${dialSVG(s.fastFrom, FAST[k] || 0, 54)}<div><b>${a}</b><span>${b}</span></div></button>`).join("")}</div>
+    ${W ? `<div class="sec-t" style="margin-top:18px"><h2 style="font-size:16px">Window opens at</h2><span>${hm(s.fastFrom)} → ${hm(s.fastFrom + W)}</span></div>
+    <div class="ftime">${[10,11,12,13,14].map(x => `<button class="${s.fastFrom === x ? "on" : ""}" data-ffrom="${x}">${hm(x)}</button>`).join("")}</div>
+    <div class="fc-note">${24 - W} h fasting · ${W} h eating — 2 meals: lunch at ${hm(s.fastFrom)}, dinner by ${hm(s.fastFrom + W - 1)}.</div>` : ""}
+    <div class="safety" style="margin:16px 0 14px">⚠️ <div>Skip fasting if you are diabetic, on blood-sugar or blood-pressure medicine, or you feel dizzy or weak — ask your doctor first.</div></div>
+    <button class="bigbtn" id="fDone" style="background:linear-gradient(140deg,#8C6CFF,#4B2DB8);color:#fff">Done</button>`);
+  $("fDone").onclick = closeSheet;
+}
+$("sheet").addEventListener("click", e => { const b = e.target.closest("[data-fset],[data-ffrom]"); if (!b) return;
+  const sc = $("sheet").scrollTop;
+  if (b.dataset.fset){ S.settings.fast = b.dataset.fset; beep(880, 60); } else { S.settings.fastFrom = +b.dataset.ffrom; }
+  setNM(); save(); render(); fastSheet(); $("sheet").scrollTop = sc; });
+// keep the fasting countdown live (updates just the card, every 30 s)
+setInterval(() => { const el = $("fastCard"); if (el && fastOn()) el.outerHTML = fastCard(); }, 30000);
 const SCOL = {eat:"var(--teal)", swap:"var(--orange)", skip:"var(--red)"};
 const SICO = {eat:"✓", swap:"⇄", skip:"✕"};
 function mealCard(m, i, lg, open){
@@ -1066,7 +1155,7 @@ function viewMeals(){
   h += `<div class="card budget fade"><div class="top"><div><div style="color:var(--mut);font-size:13px;font-weight:650">ON PLAN TODAY</div>
         <div class="amt">${c.eat}<small>/ ${NM} meals</small></div></div>${pill}</div>
         ${segBar(c, NM)}${legend(c)}</div>`;
-  h += day.meals.map((m,i) => mealCard(m, i, lg, false)).join("");
+  h += mealsList(day, lg, true);
   h += `<div class="note">Tap a meal for its recipe. Ate something else or skipped? Log it honestly — it still counts.</div>`;
   h += waterCard(lg);
   h += `<div class="card"><b>Every day</b><div style="color:var(--mut);font-size:14px;line-height:1.6;margin-top:6px">
@@ -1099,7 +1188,7 @@ const SLOT_TIP = {
 function foodWeekCard(ds){
   const c = {eat:0, swap:0, skip:0, treat:0}, skipBy = {};
   ds.forEach(d => { const lg = peek(d);
-    dayOf(d).meals.forEach((m,i) => { const st = mstate(lg,i); if (!st) return; c[st.s]++;
+    dayOf(d).meals.forEach((m,i) => { if (!mealOn(i)) return; const st = mstate(lg,i); if (!st) return; c[st.s]++;
       if (st.s === "swap" && st.q === "treat") c.treat++;
       if (st.s === "skip") skipBy[m.slot] = (skipBy[m.slot]||0) + 1; }); });
   const tot = c.eat + c.swap + c.skip;
@@ -1350,7 +1439,7 @@ function viewHistory(){
   h += `<div class="sec-t"><h2>Day by day</h2><span>${logged2.length} day${logged2.length === 1 ? "" : "s"} logged</span></div>`;
   if (!logged2.length) h += `<div class="hempty">Nothing logged in this range yet.</div>`;
   h += logged2.slice(0, 40).map(d => { const lg = peek(d), p = dayProgress(d), day = dayOf(d), P = PLAN[day.type];
-    const ml = day.meals.map((m,i) => { const st = mstate(lg,i); return st ? SICO[st.s] : "·"; }).join("");
+    const ml = day.meals.map((m,i) => { if (!mealOn(i)) return ""; const st = mstate(lg,i); return st ? SICO[st.s] : "·"; }).join("");
     const tags = [];
     if (p.exTot) tags.push(`💪 ${p.exDone}/${p.exTot}`);
     tags.push(`<span class="ml">🍽 ${ml}</span>`);
@@ -1465,6 +1554,7 @@ $("app").addEventListener("click", e => {
   if ((el = q("[data-gchk]"))){ const g = el.dataset.gchk, on = !grpDone(sel, g); setGrp(g, on); if (on){ beep(880,80); toast("Stretched ✓"); } return; }
   if ((el = q("[data-sgo]"))) return startWorkout(el.dataset.sgo);
   if ((el = q("[data-grp]"))){ stretchSheet(el.dataset.grp); return; }
+  if ((el = q("[data-fast]"))){ fastSheet(); return; }
   if ((el = q("[data-meal]"))){ recipeSheet(+el.dataset.meal); return; }
   if ((el = q("[data-ex]"))){ exSheet(el.dataset.ex); return; }
   if ((el = q("[data-walk]"))){ S.settings.walk = +el.dataset.walk; save(); render(); return; }
