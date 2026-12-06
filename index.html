@@ -353,6 +353,7 @@ input,textarea{user-select:text;-webkit-user-select:text}
 </style>
 </head>
 <body>
+<noscript><div style="position:fixed;inset:0;z-index:999;background:#0A0F1C;color:#EEF3FB;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;font:600 17px -apple-system,system-ui,sans-serif"><div style="font-size:44px">⚙️</div><div style="margin:12px 0 8px;font-size:21px;font-weight:800">JavaScript is turned off</div><div style="color:#8D9AB2;font-size:15px;line-height:1.5;max-width:320px">Rep Rhythm needs it. On iPhone: <b style="color:#fff">Settings → Apps → Safari → Advanced → JavaScript</b> → turn it on, then reopen this page.</div></div></noscript>
 <div id="app"></div>
 
 <nav class="tabs"><div class="in">
@@ -401,19 +402,35 @@ input,textarea{user-select:text;-webkit-user-select:text}
 <canvas id="confetti" class="hidden"></canvas>
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=13"></script>
 <script>
-/* never a silent blank screen: show what went wrong + a Reload button */
+/* ---- boot safety: never a silent blank screen ---- */
+window.rrErrs = [];
+function rrReset(){   // clears cached app files + service worker (NOT your progress), then reloads fresh
+  const go = () => location.replace(location.pathname + "?fresh=" + Date.now());
+  try {
+    Promise.all([
+      navigator.serviceWorker ? navigator.serviceWorker.getRegistrations().then(rs => Promise.all(rs.map(r => r.unregister()))) : 0,
+      window.caches ? caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))) : 0
+    ]).then(go, go);
+  } catch(e){ go(); }
+}
+if (/[?&]reset/.test(location.search)) rrReset();
 function rrFail(msg){
-  if (document.getElementById("rrFail")) return;
+  if (document.getElementById("rrFail") || !document.body) return;
+  const ua = (navigator.userAgent.match(/OS (\d+[_\d]*)/) || [])[1] || "";
   document.body.insertAdjacentHTML("afterbegin", '<div id="rrFail" style="position:fixed;inset:0;z-index:999;background:#0A0F1C;color:#EEF3FB;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;font:600 17px -apple-system,system-ui,sans-serif">'
     + '<div style="font-size:44px">🔄</div><div style="margin:12px 0 6px;font-size:21px;font-weight:800">Rep Rhythm needs a refresh</div>'
-    + '<div style="color:#8D9AB2;font-size:14px;max-width:300px">' + String(msg).replace(/</g,"&lt;") + '</div>'
-    + '<button onclick="location.reload()" style="margin-top:22px;padding:14px 28px;border:0;border-radius:14px;background:#2F7BF6;color:#fff;font:800 17px -apple-system,system-ui,sans-serif">Reload</button></div>');
+    + '<div style="color:#8D9AB2;font-size:14px;max-width:320px;line-height:1.45">' + String(msg).replace(/</g,"&lt;") + '</div>'
+    + '<button onclick="location.reload()" style="margin-top:22px;padding:14px 28px;border:0;border-radius:14px;background:#2F7BF6;color:#fff;font:800 17px -apple-system,system-ui,sans-serif">Reload</button>'
+    + '<button onclick="rrReset()" style="margin-top:10px;padding:12px 22px;border:0;border-radius:14px;background:rgba(255,255,255,.1);color:#fff;font:700 15px -apple-system,system-ui,sans-serif">Reset app files (keeps your progress)</button>'
+    + '<div style="margin-top:18px;color:#5D6A82;font-size:11.5px">v15 · iOS ' + ua.replace(/_/g, ".") + ' · data ' + (window.RR_DATA ? "ok" : "missing") + ' · sw ' + (navigator.serviceWorker && navigator.serviceWorker.controller ? "on" : "off") + '</div></div>');
 }
-window.addEventListener("error", e => rrFail((e.message || "Something went wrong") + (e.lineno ? " (line " + e.lineno + ")" : "")));
-if (!window.RR_DATA) { rrFail("The meal data didn't load. Check your internet, then tap Reload."); throw new Error("data.js missing"); }
-</script><script>
+window.addEventListener("error", e => { const m = (e.message || "Error") + (e.lineno ? " (line " + e.lineno + ")" : ""); rrErrs.push(m); rrFail(m); });
+window.addEventListener("unhandledrejection", e => rrErrs.push("Promise: " + (e.reason && e.reason.message || e.reason)));
+setTimeout(() => { const a = document.getElementById("app"); if (a && !a.children.length) rrFail("The app didn't start. " + (rrErrs[0] || "No error was reported.")); }, 3000);
+</script>
+<script src="data.js?v=17"></script>
+<script>if (!window.RR_DATA) { rrFail("The meal data didn't load. Check your internet, then tap Reload."); throw new Error("data.js missing"); }</script><script>
 "use strict";
 /* ================= PLAN ================= */
 const EX = {
@@ -457,10 +474,21 @@ const NM = 3;   // meals per day: breakfast, lunch, dinner (snack removed)
 
 /* ================= STORE ================= */
 const KEY = "repRhythm.v1";
+// Safari "Block All Cookies" makes localStorage throw — keep working in memory and say so on screen
+let STORE_OK = true;
+function rrLoad(){ try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch(e){ STORE_OK = false; return {}; } }
 const S = Object.assign({settings:{voice:true,count:true,beep:true,min:30,max:70,walk:20}, log:{}, hideInstall:false},
-                        JSON.parse(localStorage.getItem(KEY) || "{}"));
+                        rrLoad());
+// repair any damaged saved day so one bad entry can never blank the app
+if (!S.log || typeof S.log !== "object") S.log = {};
+for (const k in S.log){ const v = S.log[k];
+  if (!v || typeof v !== "object") { delete S.log[k]; continue; }
+  if (!v.ex || typeof v.ex !== "object") v.ex = {};
+  if (!v.meals || typeof v.meals !== "object") v.meals = {};
+  if (typeof v.water !== "number") v.water = 0;
+  if (typeof v.sec !== "number") v.sec = 0; }
 S.settings = Object.assign({voice:true,count:true,beep:true,min:30,max:70,walk:20,goal:90}, S.settings);
-const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ STORE_OK = false; } };
 const iso = d => { const z = new Date(d); z.setMinutes(z.getMinutes() - z.getTimezoneOffset()); return z.toISOString().slice(0,10); };
 const today = () => { const d = new Date(); d.setHours(12,0,0,0); return d; };
 const planIdx = d => (d.getDay() + 6) % 7;                 // Mon = 0
@@ -789,6 +817,7 @@ function viewToday(){
   const day = dayOf(sel), P = PLAN[day.type], lg = peek(sel), p = dayProgress(sel), isToday = iso(sel) === iso(today());
   const ds = sel.toLocaleDateString("en-GB", {weekday:"long", day:"numeric", month:"short"});
   let h = header(isToday ? greet() : day.day, ds) + installBanner() + dayStrip();
+  if (!STORE_OK) h += `<div class="safety" style="margin-bottom:12px">⚠️ <div><b>Your progress can't be saved.</b> Safari is blocking storage — turn off <b>Settings → Apps → Safari → Block All Cookies</b>, then reopen the app.</div></div>`;
   const pct = Math.round(p.frac*100);
   h += `<div class="hero ${day.type} fade">${ringSVG(p.frac, 84, 9, "#fff", pct + "%")}
         <span class="tag">${P.tag}</span><h3>${P.title}</h3><p>${P.sub}</p>`;
@@ -1196,7 +1225,7 @@ $("app").addEventListener("click", e => {
   if (q("#ice")) return startIce();
   if (q("#hideInstall")){ S.hideInstall = true; save(); render(); return; }
   if (q("#resetWeek")){ if (confirm("Clear all ticks for this week?")){ weekDates(sel).forEach(d => delete S.log[iso(d)]); save(); render(); toast("Week cleared"); } return; }
-  if (q("#resetAll")){ if (confirm("Erase all progress and settings?")){ localStorage.removeItem(KEY); location.reload(); } return; }
+  if (q("#resetAll")){ if (confirm("Erase all progress and settings?")){ try { localStorage.removeItem(KEY); } catch(e){} location.reload(); } return; }
 });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("timer").classList.contains("hidden")) requestWake(); });
 
