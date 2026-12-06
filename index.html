@@ -543,7 +543,7 @@ window.addEventListener("error", e => { const m = (e.message || "Error") + (e.li
 window.addEventListener("unhandledrejection", e => rrErrs.push("Promise: " + (e.reason && e.reason.message || e.reason)));
 setTimeout(() => { const a = document.getElementById("app"); if (a && !a.children.length) rrFail("The app didn't start. " + (rrErrs[0] || "No error was reported.")); }, 3000);
 </script>
-<script src="data.js?v=28"></script>
+<script src="data.js?v=29"></script>
 <script>if (!window.RR_DATA) { rrFail("The meal data didn't load. Check your internet, then tap Reload."); throw new Error("data.js missing"); }</script><script>
 "use strict";
 /* ================= PLAN ================= */
@@ -658,8 +658,17 @@ function weekPlan(mon){
       if (SEA.test(c[1][d]) && SEA.test(c[2][d])) ok = false; }
     if (ok) cols = c;
   }
-  return wkCache[mon] = cols && [...Array(7)].map((_, d) => SLOTS3.map((s, k) => ({slot:s, emoji:(D.meals[cols[k][d]] || {}).emoji || "🍽️", name:cols[k][d]})));
+  if (!cols) return wkCache[mon] = null;
+  // recipe VERSION per day: each recipe starts at a random version this week; a recipe used twice gets the next one
+  const nv = nm => 1 + (((D.meals[nm] || {}).v) || []).length, off = {}, cnt = {};
+  return wkCache[mon] = [...Array(7)].map((_, d) => SLOTS3.map((s, k) => { const nm = cols[k][d];
+    if (!(nm in off)){ off[nm] = Math.floor(R() * nv(nm)); cnt[nm] = 0; }
+    const v = (off[nm] + cnt[nm]++) % nv(nm), r = rcp({name:nm, v});
+    return {slot:s, emoji:r.emoji || "🍽️", name:nm, v}; }));
 }
+// the recipe a planned meal points to: the base recipe, or version v (1, 2 …) merged over it; .title = the name to show
+function rcp(m){ const b = D.meals[m.name] || {}, x = m.v ? (b.v || [])[m.v - 1] : null;
+  return x ? Object.assign({}, b, x) : Object.assign({}, b, {title: m.name}); }
 function dayOf(d){
   const base = D.week[planIdx(d)];
   if (!S.settings.shuffle || !D.pools) return base;
@@ -1120,7 +1129,7 @@ setInterval(() => { const el = $("fastCard"); if (el && fastOn()) el.outerHTML =
 const SCOL = {eat:"var(--teal)", swap:"var(--orange)", skip:"var(--red)"};
 const SICO = {eat:"✓", swap:"⇄", skip:"✕"};
 function mealCard(m, i, lg, open){
-  const info = D.meals[m.name], st = mstate(lg, i), s = st ? st.s : "";
+  const info = rcp(m), st = mstate(lg, i), s = st ? st.s : "";
   let line = "";
   if (s === "eat") line = `<div class="stline eat">✓ Eaten as planned</div>`;
   else if (s === "swap") line = `<div class="stline swap">⇄ Had instead: <b>${esc(st.what || "something else")}</b>${st.q ? ` · ${QUAL[st.q][0]} ${QUAL[st.q][1]}` : ""}</div>`;
@@ -1128,7 +1137,7 @@ function mealCard(m, i, lg, open){
   const btn = (k, label) => `<button class="${s === k ? "on " + k : ""}" data-mact="${i}:${k}">${label}</button>`;
   return `<div class="meal ${s ? "st-" + s : ""} ${open?"open":""}" data-meal="${i}">
     <div class="row"><div class="em">${m.emoji}${s ? `<span class="badge-s" style="background:${SCOL[s]}">${SICO[s]}</span>` : ""}</div>
-    <div style="flex:1;min-width:0"><div class="slot">${m.slot} <span class="mins">· ⏱ ${info.mins} min</span></div><div class="nm">${m.name}</div></div><span class="chev" aria-hidden="true">›</span></div>
+    <div style="flex:1;min-width:0"><div class="slot">${m.slot} <span class="mins">· ⏱ ${info.mins} min</span></div><div class="nm">${info.title}</div></div><span class="chev" aria-hidden="true">›</span></div>
     ${line}
     <div class="rcp">${info.portion}</div>
     <div class="mact">${btn("eat","✓ Ate it")}${btn("swap","⇄ Swapped")}${btn("skip","✕ Skipped")}</div></div>`;
@@ -1235,11 +1244,11 @@ function foodWeekCard(ds){
 
 /* ================= RECIPE SHEET ================= */
 function recipeSheet(i){
-  const m = dayOf(sel).meals[i], r = D.meals[m.name], ate = mstate(peek(sel), i)?.s === "eat";
+  const m = dayOf(sel).meals[i], r = rcp(m), ate = mstate(peek(sel), i)?.s === "eat";
   const got = new Set(), done = new Set();
   openSheet(`<div class="rc-hero"><div class="rc-em">${r.emoji || m.emoji}</div>
       <div class="rc-meta"><span class="slot">${m.slot}</span><span>⏱ ${r.mins} min</span><span>${r.steps.length} steps</span><span>1 serving</span></div>
-      <div class="rc-h">${m.name}</div><div class="rc-por">${r.portion}</div></div>
+      <div class="rc-h">${r.title}</div><div class="rc-por">${r.portion}</div></div>
     <div class="rc-sec"><h4>You need</h4><span id="rcGot">tap to tick off</span></div>
     <div class="rc-ing">${r.items.map((it, k) => `<button data-rg="${k}"><i></i><span class="n">${it.n}</span><span class="q">${it.s}</span></button>`).join("")}</div>
     <div class="rc-sec"><h4>Steps</h4><span id="rcDone">tap each step when done</span></div>
@@ -1269,7 +1278,7 @@ function swapSheet(i){
   const alts = [...new Set(D.week.map(d => d.meals.find(x => x.slot === m.slot)).filter(x => x && x.name !== m.name).map(x => x.name))].slice(0, 3);
   const quick = [...alts, "Ate out", "Shawarma / wrap", "Fast food", "Leftovers", "Home-cooked"];
   openSheet(`<h3>What did you eat instead?</h3>
-    <div style="color:var(--mut);font-size:14.5px">Planned: ${m.emoji} ${m.name}</div>
+    <div style="color:var(--mut);font-size:14.5px">Planned: ${m.emoji} ${rcp(m).title}</div>
     <div class="lbl">I had</div>
     <input class="field" id="swWhat" placeholder="e.g. chicken shawarma" maxlength="60" value="${was ? esc(was.what||"") : ""}">
     <div class="qchips" style="margin-top:10px">${quick.map(x => `<button data-qc="${esc(x)}">${esc(x)}</button>`).join("")}</div>
@@ -1290,7 +1299,7 @@ function swapSheet(i){
 function skipSheet(i){
   const m = dayOf(sel).meals[i];
   openSheet(`<h3>Skipped ${m.slot.toLowerCase()}?</h3>
-    <div style="color:var(--mut);font-size:14.5px;margin-bottom:14px">${m.emoji} ${m.name} — what happened?</div>
+    <div style="color:var(--mut);font-size:14.5px;margin-bottom:14px">${m.emoji} ${rcp(m).title} — what happened?</div>
     <div class="reasons">${REASONS.map(r => `<button data-why="${r[1]}"><span>${r[0]}</span>${r[1]}</button>`).join("")}</div>
     <button class="bigbtn ghost" id="skNo" style="background:var(--card2);color:#fff">Skip without a reason</button>
     <div class="note" style="margin-top:12px">Skipping a meal can make you overeat later — a banana or yogurt is better than nothing.</div>`);
