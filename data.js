@@ -462,45 +462,6 @@ window.RR_DATA = {
    ],
    "tip": "Salmon is done when it flakes and is just pink in the middle."
   },
-  "Grilled chicken, potatoes + salad with olive oil": {
-   "emoji": "🍗",
-   "mins": 25,
-   "portion": "1 palm-size breast · 2 small potatoes · big salad",
-   "items": [
-    {
-     "n": "Chicken breast",
-     "q": 1,
-     "s": "1 palm-size piece"
-    },
-    {
-     "n": "Potatoes",
-     "q": 1,
-     "s": "2 small (egg-size)"
-    },
-    {
-     "n": "Salad",
-     "q": 1,
-     "s": "2 handfuls lettuce · ½ cucumber · 1 tomato"
-    },
-    {
-     "n": "Olive oil",
-     "q": 1,
-     "s": "2 tsp"
-    },
-    {
-     "n": "Garlic powder + salt",
-     "q": 1,
-     "s": "½ tsp + pinch"
-    }
-   ],
-   "steps": [
-    "Cube the potatoes. Boil 12 min (or microwave 6 min).",
-    "Press the chicken flat with your palm. Oil, salt, pepper, garlic powder.",
-    "Pan, medium-high, 5–6 min per side — no pink inside.",
-    "Salad with olive oil and lemon. Plate up."
-   ],
-   "tip": "Thick breast? Slice it in half sideways — cooks twice as fast."
-  },
   "Tofu & veg stir-fry with noodles": {
    "emoji": "🥢",
    "mins": 15,
@@ -580,50 +541,6 @@ window.RR_DATA = {
    ],
    "tip": "Pick sardines in water or olive oil — not in tomato sauce."
   },
-  "Grilled chicken, potatoes, broccoli + carrots": {
-   "emoji": "🍗",
-   "mins": 25,
-   "portion": "1 palm-size breast · 2 small potatoes · 1 fist broccoli · 1 carrot",
-   "items": [
-    {
-     "n": "Chicken breast",
-     "q": 1,
-     "s": "1 palm-size piece"
-    },
-    {
-     "n": "Potatoes",
-     "q": 1,
-     "s": "2 small (egg-size)"
-    },
-    {
-     "n": "Broccoli",
-     "q": 1,
-     "s": "1 fist of florets"
-    },
-    {
-     "n": "Carrot",
-     "q": 1,
-     "s": "1"
-    },
-    {
-     "n": "Olive oil",
-     "q": 1,
-     "s": "2 tsp"
-    },
-    {
-     "n": "Paprika + salt",
-     "q": 1,
-     "s": "½ tsp + pinch"
-    }
-   ],
-   "steps": [
-    "Boil potato and carrot chunks 10 min. Add the broccoli for the last 4 min.",
-    "Season the chicken: oil, salt, pepper, paprika.",
-    "Pan, medium-high, 5–6 min per side.",
-    "Drain the veg, drizzle the rest of the oil, plate up."
-   ],
-   "tip": "One pot for all the veg = one pot to wash."
-  },
   "Spicy garlic shrimp + broccoli": {
    "emoji": "🍤",
    "mins": 12,
@@ -678,6 +595,222 @@ window.RR_DATA = {
     "Salt, squeeze the lemon over. Bread on the side."
    ],
    "tip": "C-shape = cooked, O-shape = overcooked. Pull them off as soon as they turn pink."
+  },
+  "Veggie omelette + toast + salad": {
+   "emoji": "🍳",
+   "mins": 10,
+   "portion": "3 eggs · 1 slice toast · handful salad",
+   "items": [
+    {
+     "n": "Eggs",
+     "q": 1,
+     "s": "3"
+    },
+    {
+     "n": "Spinach",
+     "q": 1,
+     "s": "1 handful"
+    },
+    {
+     "n": "Tomato",
+     "q": 1,
+     "s": "1"
+    },
+    {
+     "n": "Onion",
+     "q": 1,
+     "s": "¼"
+    },
+    {
+     "n": "Feta (optional)",
+     "q": 1,
+     "s": "1 tbsp crumbled"
+    },
+    {
+     "n": "Olive oil",
+     "q": 1,
+     "s": "1 tsp"
+    },
+    {
+     "n": "Whole-grain bread",
+     "q": 1,
+     "s": "1 slice"
+    },
+    {
+     "n": "Lettuce + cucumber",
+     "q": 1,
+     "s": "1 handful"
+    }
+   ],
+   "steps": [
+    "Whisk the eggs with a pinch of salt and pepper.",
+    "Pan, the oil: onion + chopped tomato 2 min. Spinach in until it wilts.",
+    "Pour in the eggs. Low heat, lid on, 3–4 min until set.",
+    "Feta on top, fold in half. Toast and salad on the side."
+   ],
+   "tip": "Low heat + lid = fluffy omelette, no flipping needed."
+  },
+  "Baked fish with lemon + roasted veg": {
+   "emoji": "🐠",
+   "mins": 30,
+   "portion": "1 palm-size fillet · 2 small potatoes · 2 fists veg",
+   "items": [
+    {
+     "n": "White fish fillet (hammour, tilapia)",
+     "q": 1,
+     "s": "1 palm-size piece"
+    },
+    {
+     "n": "Potatoes",
+     "q": 1,
+     "s": "2 small (egg-size)"
+    },
+    {
+     "n": "Zucchini",
+     "q": 1,
+     "s": "1 fist, chunks"
+    },
+    {
+     "n": "Bell pepper",
+     "q": 1,
+     "s": "½"
+    },
+    {
+     "n": "Red onion",
+     "q": 1,
+     "s": "½"
+    },
+    {
+     "n": "Olive oil",
+     "q": 1,
+     "s": "2 tsp"
+    },
+    {
+     "n": "Lemon",
+     "q": 1,
+     "s": "½, sliced"
+    },
+    {
+     "n": "Garlic",
+     "q": 1,
+     "s": "1 clove"
+    },
+    {
+     "n": "Paprika + salt",
+     "q": 1,
+     "s": "½ tsp + pinch"
+    }
+   ],
+   "steps": [
+    "Oven to 200 °C. Line a tray with baking paper.",
+    "Potatoes small, veg in chunks. Toss with the oil, salt, paprika. Bake 15 min.",
+    "Fish on top of the veg, lemon slices and garlic over it.",
+    "Bake 12 min more, until the fish flakes with a fork."
+   ],
+   "tip": "One tray, nothing to wash but a fork."
+  },
+  "Chicken & avocado sandwich": {
+   "emoji": "🥪",
+   "mins": 5,
+   "portion": "1 palm-size chicken · ½ avocado · 2 slices bread",
+   "items": [
+    {
+     "n": "Cooked chicken breast",
+     "q": 1,
+     "s": "1 palm-size piece, sliced"
+    },
+    {
+     "n": "Avocado",
+     "q": 1,
+     "s": "½"
+    },
+    {
+     "n": "Whole-grain bread",
+     "q": 1,
+     "s": "2 slices"
+    },
+    {
+     "n": "Lettuce + tomato",
+     "q": 1,
+     "s": "2 leaves · 3 slices"
+    },
+    {
+     "n": "Lemon",
+     "q": 1,
+     "s": "a squeeze"
+    },
+    {
+     "n": "Salt + pepper",
+     "q": 1,
+     "s": "pinch"
+    }
+   ],
+   "steps": [
+    "Mash the avocado with lemon, salt and pepper.",
+    "Spread it on both slices of bread.",
+    "Layer the chicken, lettuce and tomato. Close and cut in half."
+   ],
+   "tip": "No cooked chicken? 1 can of tuna works just as well."
+  },
+  "Garlic shrimp pasta": {
+   "emoji": "🍝",
+   "mins": 20,
+   "portion": "1 big handful shrimp · 1 fist pasta (dry) · handful spinach",
+   "items": [
+    {
+     "n": "Shrimp, peeled",
+     "q": 1,
+     "s": "1 big handful (≈ 12 medium)"
+    },
+    {
+     "n": "Whole-wheat pasta",
+     "q": 1,
+     "s": "1 fist dry (≈ ½ cup)"
+    },
+    {
+     "n": "Garlic",
+     "q": 1,
+     "s": "2 cloves, sliced"
+    },
+    {
+     "n": "Cherry tomatoes",
+     "q": 1,
+     "s": "1 handful, halved"
+    },
+    {
+     "n": "Spinach",
+     "q": 1,
+     "s": "1 handful"
+    },
+    {
+     "n": "Chili flakes",
+     "q": 1,
+     "s": "pinch"
+    },
+    {
+     "n": "Olive oil",
+     "q": 1,
+     "s": "2 tsp"
+    },
+    {
+     "n": "Lemon",
+     "q": 1,
+     "s": "½"
+    },
+    {
+     "n": "Grated parmesan",
+     "q": 1,
+     "s": "1 tbsp"
+    }
+   ],
+   "steps": [
+    "Boil the pasta. Keep ½ cup of the pasta water, then drain.",
+    "Pan, the oil: garlic + chili 30 sec, tomatoes 2 min.",
+    "Shrimp in, 2 min a side until pink.",
+    "Add pasta, spinach and a splash of the water. Toss 1 min.",
+    "Lemon squeeze and parmesan on top."
+   ],
+   "tip": "The starchy pasta water makes it silky — no cream needed."
   },
   "Chicken & vegetable soup + bread": {
    "emoji": "🍲",
@@ -772,8 +905,8 @@ window.RR_DATA = {
     },
     {
      "slot": "Dinner",
-     "emoji": "🍗",
-     "name": "Grilled chicken, potatoes + salad with olive oil"
+     "emoji": "🐠",
+     "name": "Baked fish with lemon + roasted veg"
     }
    ]
   },
@@ -809,8 +942,8 @@ window.RR_DATA = {
     },
     {
      "slot": "Lunch",
-     "emoji": "🌯",
-     "name": "Chicken wrap + salad"
+     "emoji": "🥪",
+     "name": "Chicken & avocado sandwich"
     },
     {
      "slot": "Dinner",
@@ -835,8 +968,8 @@ window.RR_DATA = {
     },
     {
      "slot": "Dinner",
-     "emoji": "🍗",
-     "name": "Grilled chicken, potatoes, broccoli + carrots"
+     "emoji": "🍝",
+     "name": "Garlic shrimp pasta"
     }
    ]
   },
@@ -851,8 +984,8 @@ window.RR_DATA = {
     },
     {
      "slot": "Lunch",
-     "emoji": "🐟",
-     "name": "Grilled fish, potatoes, carrots + tomatoes"
+     "emoji": "🍳",
+     "name": "Veggie omelette + toast + salad"
     },
     {
      "slot": "Dinner",
