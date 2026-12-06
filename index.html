@@ -401,8 +401,19 @@ input,textarea{user-select:text;-webkit-user-select:text}
 <canvas id="confetti" class="hidden"></canvas>
 <div class="toast" id="toast"></div>
 
-<script src="data.js"></script>
+<script src="data.js?v=13"></script>
 <script>
+/* never a silent blank screen: show what went wrong + a Reload button */
+function rrFail(msg){
+  if (document.getElementById("rrFail")) return;
+  document.body.insertAdjacentHTML("afterbegin", '<div id="rrFail" style="position:fixed;inset:0;z-index:999;background:#0A0F1C;color:#EEF3FB;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;font:600 17px -apple-system,system-ui,sans-serif">'
+    + '<div style="font-size:44px">🔄</div><div style="margin:12px 0 6px;font-size:21px;font-weight:800">Rep Rhythm needs a refresh</div>'
+    + '<div style="color:#8D9AB2;font-size:14px;max-width:300px">' + String(msg).replace(/</g,"&lt;") + '</div>'
+    + '<button onclick="location.reload()" style="margin-top:22px;padding:14px 28px;border:0;border-radius:14px;background:#2F7BF6;color:#fff;font:800 17px -apple-system,system-ui,sans-serif">Reload</button></div>');
+}
+window.addEventListener("error", e => rrFail((e.message || "Something went wrong") + (e.lineno ? " (line " + e.lineno + ")" : "")));
+if (!window.RR_DATA) { rrFail("The meal data didn't load. Check your internet, then tap Reload."); throw new Error("data.js missing"); }
+</script><script>
 "use strict";
 /* ================= PLAN ================= */
 const EX = {
@@ -770,7 +781,7 @@ function header(title, sub){
 function installBanner(){
   const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
   if (standalone || S.hideInstall) return "";
-  return `<div class="install">📲 <div><b>Install Rep Rhythm:</b> in Safari tap <b>Share</b> → <b>Add to Home Screen</b>.</div><button class="x" id="hideInstall">×</button></div>`;
+  return `<div class="install">📲 <div><b>Install Rep Rhythm:</b> in Safari tap <b>≡</b> or <b>•••</b> → <b>Share</b> → <b>Add to Home Screen</b>.</div><button class="x" id="hideInstall">×</button></div>`;
 }
 function greet(){ const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; }
 
