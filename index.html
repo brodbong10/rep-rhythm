@@ -83,6 +83,23 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .chk.on{background:var(--teal);border-color:var(--teal);box-shadow:0 0 0 6px rgba(31,199,166,.15)}
 .chk.on svg{opacity:1;transform:scale(1)}
 .ex.done{opacity:.62}
+/* warm-up / cool-down stretch rows: fanned picture stack + BEFORE/AFTER pill */
+.ex.stx{background:linear-gradient(135deg,rgba(140,108,255,.16),rgba(140,108,255,.04) 60%),var(--card);border-color:rgba(140,108,255,.28)}
+.stk{width:92px;height:69px;position:relative;flex:none}
+.stk span{position:absolute;width:54px;height:54px;border-radius:12px;background:#fff center/contain no-repeat;box-shadow:0 4px 12px rgba(0,0,0,.35);top:8px}
+.stk span:nth-child(1){left:0;transform:rotate(-8deg)}
+.stk span:nth-child(2){left:19px;transform:rotate(0deg);top:4px;z-index:1}
+.stk span:nth-child(3){left:38px;transform:rotate(8deg)}
+.stpill{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.08em;padding:3px 8px;border-radius:99px;background:rgba(140,108,255,.22);color:#C9B8FF;margin-bottom:4px}
+.ex.stx .tm{color:#B9A6FF}
+/* stretch sheet list */
+.stl{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.sti{display:flex;gap:12px;align-items:center;padding:8px;border-radius:16px;background:var(--card2)}
+.sti .th{width:84px;height:63px;border-radius:12px;background:#fff center/contain no-repeat;flex:none}
+.sti b{display:block;font-size:14.5px}
+.sti span{display:block;font-size:12.5px;color:var(--mut);line-height:1.38;margin-top:2px}
+.sti i{display:inline-block;font-style:normal;font-size:11.5px;font-weight:750;color:#C9B8FF;margin-top:4px}
+.sti .no{width:24px;height:24px;border-radius:50%;background:rgba(140,108,255,.25);color:#D8CCFF;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
 .ex.done .nm{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35)}
 
 /* meals */
@@ -317,6 +334,7 @@ input,textarea{user-select:text;-webkit-user-select:text}
 .timer.k-rest{background:radial-gradient(120% 80% at 50% 0%,#1FC7A6,#06352F 72%)}
 .timer.k-switch{background:radial-gradient(120% 80% at 50% 0%,#8C6CFF,#21134F 72%)}
 .timer.k-timed{background:radial-gradient(120% 80% at 50% 0%,#FF8A2A,#3A1306 72%)}
+.timer.k-stretch{background:radial-gradient(120% 80% at 50% 0%,#8C6CFF,#1E1150 72%)}
 .timer.k-ice{background:radial-gradient(120% 80% at 50% 0%,#62C8FF,#0A2E4A 72%)}
 .t-top{width:100%;max-width:520px;display:flex;align-items:center;gap:10px}
 .t-x{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.16);font-size:18px;display:grid;place-items:center}
@@ -478,7 +496,7 @@ window.addEventListener("error", e => { const m = (e.message || "Error") + (e.li
 window.addEventListener("unhandledrejection", e => rrErrs.push("Promise: " + (e.reason && e.reason.message || e.reason)));
 setTimeout(() => { const a = document.getElementById("app"); if (a && !a.children.length) rrFail("The app didn't start. " + (rrErrs[0] || "No error was reported.")); }, 3000);
 </script>
-<script src="data.js?v=18"></script>
+<script src="data.js?v=19"></script>
 <script>if (!window.RR_DATA) { rrFail("The meal data didn't load. Check your internet, then tap Reload."); throw new Error("data.js missing"); }</script><script>
 "use strict";
 /* ================= PLAN ================= */
@@ -511,12 +529,37 @@ const EX = {
             phases:[["Lower",2,"move"],["Straighten",2,"relax"]],
             how:"Sit, hold one weight with both hands, elbows pointing up. Lower behind your head, straighten up."},
 };
+/* stretches: short gentle holds BEFORE the workout, longer holds AFTER (user: "stretching is for before exercise and after") */
+const STR = {
+  ham:  {name:"Hamstring stretch", img:"img/st-ham.jpg", side:"leg", how:"Lie on your back, other knee bent. Loop a towel round one foot and raise the straight leg until the back of the thigh pulls gently."},
+  calf: {name:"Wall calf stretch", img:"img/st-calf.jpg", side:"leg", how:"Hands on the wall, one foot back. Back leg straight, heel down — lean in until the calf pulls."},
+  quad: {name:"Side-lying quad stretch", img:"img/st-quad.jpg", side:"leg", how:"Lie on your side. Hold the top ankle and ease the heel toward your bottom, knees together. Use a towel if you can't reach — skip if bending hurts."},
+  hip:  {name:"Hip flexor stretch", img:"img/st-hip.jpg", side:"leg", how:"Hold a chair. Step one foot back, tuck your hips under and press them gently forward. Front knee stays over the ankle."},
+  fig4: {name:"Figure-4 glute stretch", img:"img/st-fig4.jpg", side:"leg", how:"Lie on your back, cross one ankle over the other knee and pull that thigh gently toward your chest."},
+  it:   {name:"IT band stretch", img:"img/st-it.jpg", side:"side", how:"Stand, cross one leg behind the other, reach the same-side arm overhead and lean away from it."},
+  k2c:  {name:"Knee-to-chest", img:"img/st-k2c.jpg", side:"leg", how:"Lie on your back. Hug one knee to your chest, other leg long on the floor. Ease off if the knee pinches."},
+  door: {name:"Doorway chest stretch", img:"img/st-door.jpg", side:null, how:"Forearms on the door frame at shoulder height, one foot forward — lean your chest gently through."},
+  xbody:{name:"Cross-body shoulder", img:"img/st-xbody.jpg", side:"arm", how:"Pull one straight arm across your chest, holding just above the elbow. Shoulders stay down."},
+  tri:  {name:"Overhead triceps", img:"img/st-tri.jpg", side:"arm", how:"Reach one hand down your upper back; the other hand eases that elbow back."},
+  neck: {name:"Neck side stretch", img:"img/st-neck.jpg", side:"side", how:"Tilt your ear toward your shoulder, hand resting lightly on your head — no pulling."},
+};
+const HOLD = {warm:20, cool:30};
+const STRETCH = {
+  rehab:{warm:["ham","calf","quad","hip"], cool:["ham","quad","fig4","it","k2c"]},
+  upper:{warm:["xbody","tri","neck","door"], cool:["door","xbody","tri","neck","ham","calf"]},
+};
+const GRP = {warm:{title:"Warm-up stretch", when:"Before", emo:"🌅", sub:"Before your workout · gentle 20 s holds wake the muscles up"},
+             cool:{title:"Cool-down stretch", when:"After", emo:"🌙", sub:"After your workout · 30 s holds ease tight muscles"}};
 const PLAN = {
   rehab:{tag:"Knee rehab", title:"Knee Rehab", sub:"Build the muscles that protect your knees.", ex:["quad","slr","bridge","clam"]},
   upper:{tag:"Upper body", title:"Upper Body", sub:"Seated & standing — zero load on your knees.", ex:["wallpush","press","row","curl","triceps"]},
   rest: {tag:"Recovery", title:"Rest Day", sub:"Recovery is part of the plan. Ice if your knees feel sore.", ex:[]},
   walk: {tag:"Active rest", title:"Easy Walk", sub:"Flat ground, easy pace — only if it's pain-free.", ex:[]},
 };
+for (const k in STR) for (const g of ["warm","cool"])
+  EX[g[0] + "_" + k] = Object.assign({}, STR[k], {stretch:g, reps:1, sets:1, rest:0, phases:[["Stretch & hold", HOLD[g], "stretch"]]});
+const grpIds = (type, g) => (STRETCH[type] ? STRETCH[type][g] : []).map(k => g[0] + "_" + k);
+const grpDone = (d, g) => { const ids = grpIds(dayOf(d).type, g), lg = peek(d); return ids.length > 0 && ids.every(id => lg.ex[id]); };
 const D = window.RR_DATA;
 const DAYS3 = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const NM = 3;   // meals per day: breakfast, lunch, dinner (snack removed)
@@ -568,7 +611,7 @@ function mealSummary(d){ const c = mealCounts(d), parts = [];
 /* ================= STEPS ================= */
 function buildEx(id, first){
   const e = EX[id], st = [], sides = e.side ? ["Right " + e.side, "Left " + e.side] : [null];
-  st.push({t:"ready", id, secs: first ? 5 : 12, kind:"ready", label: first ? "Get ready" : "Get into position", side: sides[0]});
+  st.push({t:"ready", id, secs: first ? 5 : e.stretch ? 8 : 12, kind:"ready", label: first ? "Get ready" : "Get into position", side: sides[0]});
   for (let set = 1; set <= e.sets; set++){
     sides.forEach((side, si) => {
       if (si > 0) st.push({t:"switch", id, secs:5, kind:"switch", label:"Switch to " + side.toLowerCase(), side, set});
@@ -583,6 +626,7 @@ function buildEx(id, first){
 const exSecs = id => buildEx(id, false).reduce((s,x)=>s + x.secs, 0);
 const fmtMin = s => Math.max(1, Math.round(s/60)) + " min";
 function howMany(e){
+  if (e.stretch) return e.side ? `${e.phases[0][1]} s each ${e.side} — right, then left` : `${e.phases[0][1]} s hold`;
   if (e.side) return `Right ${e.side} ${e.reps}× → Left ${e.side} ${e.reps}× → rest ${e.rest}s → repeat once`;
   return `${e.reps}× → rest ${e.rest}s → ${e.reps}× more`;
 }
@@ -686,7 +730,8 @@ function enter(s){
   img.style.transform = s.t === "phase" ? "scale(.9)" : "scale(1)";
   const L = $("tLabel"); L.textContent = s.label; L.classList.remove("pop"); void L.offsetWidth; L.classList.add("pop");
   let meta = "";
-  if (s.t === "phase") meta = `Rep ${s.rep} of ${e.reps} · Set ${s.set} of ${e.sets}` + (s.side ? ` · ${s.side}` : "");
+  if (s.t === "phase" && e.stretch) meta = (s.side ? s.side + " · " : "") + "gentle pull, no pain · breathe slowly";
+  else if (s.t === "phase") meta = `Rep ${s.rep} of ${e.reps} · Set ${s.set} of ${e.sets}` + (s.side ? ` · ${s.side}` : "");
   else if (s.t === "ready") meta = !EX[s.id] ? (s.meta || "") : e.side ? `Start with your ${s.side.toLowerCase()} · ${howMany(e)}` : howMany(e);
   else if (s.t === "rest") meta = `Set ${s.set} done · breathe`;
   else if (s.t === "switch") meta = `Set ${s.set} of ${e.sets}`;
@@ -694,7 +739,7 @@ function enter(s){
   $("tMeta").textContent = meta;
   // rep dots
   const dots = $("tDots"); dots.innerHTML = "";
-  if (s.t === "phase" || s.t === "rest" || s.t === "switch"){
+  if ((s.t === "phase" || s.t === "rest" || s.t === "switch") && !e.stretch){
     const reps = e.reps, cur = s.t === "phase" ? s.rep : 0;
     for (let r = 1; r <= reps; r++){ const d = document.createElement("i"); if (s.t === "phase"){ if (r < cur) d.className = "on"; else if (r === cur) d.className = "cur"; } else d.className = "on"; dots.appendChild(d); }
   }
@@ -705,7 +750,7 @@ function enter(s){
   const ex = $("tExtra"); ex.innerHTML = "";
   const add = (txt, fn) => { const b = document.createElement("button"); b.textContent = txt; b.onclick = fn; ex.appendChild(b); };
   if (s.t === "rest" || s.t === "ready" || s.t === "switch"){ add("+15 s", () => { T.end += 15000; T.left += 15000; s.secs += 15; T.total += 15; tick(true); }); add("Skip", () => next(1)); }
-  if (s.t === "phase"){ add("Skip exercise", () => { let j = T.i; while (T.steps[j] && T.steps[j].t !== "exdone") j++; T.i = j; next(1); }); }
+  if (s.t === "phase"){ add(e.stretch ? "Skip stretch" : "Skip exercise", () => { let j = T.i; while (T.steps[j] && T.steps[j].t !== "exdone") j++; T.i = j; next(1); }); }
   if (s.t === "timed"){ add("+5 min", () => { T.end += 300000; T.left += 300000; s.secs += 300; T.total += 300; tick(true); }); add("I'm done", () => next(1)); }
   setPP();
   // sound + voice
@@ -737,7 +782,7 @@ function tick(force){
   let big, unit;
   if (s.t === "phase" && s.kind === "hold"){ big = Math.min(s.secs, Math.floor(el / 1000) + 1); unit = `hold · count to ${s.secs}`; }
   else if (s.t === "timed"){ const m = Math.floor(whole / 60), sec = whole % 60; big = `${m}:${String(sec).padStart(2,"0")}`; unit = "remaining"; }
-  else { big = whole; unit = s.t === "phase" ? "sec" : "seconds"; }
+  else { big = whole; unit = s.t === "phase" ? (s.kind === "stretch" ? "sec · breathe" : "sec") : "seconds"; }
   const B = $("tBig"); B.textContent = big; B.style.fontSize = s.t === "timed" ? "min(20vw,84px)" : "";
   $("tUnit").textContent = unit;
   // overall progress
@@ -748,7 +793,7 @@ function tick(force){
     T.lastWhole = whole;
     if (s.t === "phase"){
       if (s.kind === "hold"){ const n = Math.floor(el/1000) + 1; if (n >= 2 && n <= s.secs){ beep(980, 40, .1); if (S.settings.count) say(WORDS[n]); } }
-      else beep(980, 35, .07);
+      else if (s.kind !== "stretch" || whole <= 3) beep(980, 35, .07);
     } else if (s.t === "timed"){
       if (whole > 0 && whole % 60 === 0) say(`${whole/60} minute${whole === 60 ? "" : "s"} left`);
       if (whole <= 3 && whole > 0) beep(660, 90, .18);
@@ -792,8 +837,8 @@ function finish(){
   if (ctx?.walk) markEx("walk", true, true);
   closeTimer(true); chime(); say(ctx?.ice ? "Ice time done." : "Workout complete. Amazing work!");
   const p = dayProgress(sel), streak = calcStreak();
-  $("fin").innerHTML = `<div class="trophy">${ctx?.ice ? "🧊" : "🏆"}</div><h2>${ctx?.ice ? "Ice done" : "Workout complete!"}</h2>
-    <p>${ctx?.ice ? "Nice recovery." : "Every rep makes your knees stronger."}</p>
+  $("fin").innerHTML = `<div class="trophy">${ctx?.ice ? "🧊" : "🏆"}</div><h2>${ctx?.ice ? "Ice done" : ctx?.kind === "stretch" ? "Stretch done!" : "Workout complete!"}</h2>
+    <p>${ctx?.ice ? "Nice recovery." : ctx?.kind === "stretch" ? "Loose muscles, happier knees." : "Every rep makes your knees stronger."}</p>
     <div class="stats"><div class="stat"><div class="v">${Math.max(1, Math.round(secs/60))}</div><div class="l">minutes</div></div>
     <div class="stat"><div class="v">${p.exDone}/${p.exTot || 0}</div><div class="l">exercises today</div></div>
     <div class="stat"><div class="v">${streak}🔥</div><div class="l">day streak</div></div>
@@ -827,10 +872,18 @@ function calcStreak(){
   return n;
 }
 function startWorkout(only){
-  const ids = only ? [only] : PLAN[dayOf(sel).type].ex.filter(id => !L(sel).ex[id]).concat([]);
-  const list = ids.length ? ids : PLAN[dayOf(sel).type].ex;
+  const type = dayOf(sel).type, lg = L(sel);
+  let list;
+  if (only === "warm" || only === "cool") list = grpIds(type, only);
+  else if (only) list = [only];
+  else {
+    const left = PLAN[type].ex.filter(id => !lg.ex[id]), again = !left.length;
+    list = (again || !grpDone(sel, "warm") ? grpIds(type, "warm") : [])
+      .concat(again ? PLAN[type].ex : left)
+      .concat(again || !grpDone(sel, "cool") ? grpIds(type, "cool") : []);
+  }
   const steps = list.flatMap((id, i) => buildEx(id, i === 0));
-  startProgram(steps, {kind: only ? "single" : "workout"});
+  startProgram(steps, {kind: only && only !== "warm" && only !== "cool" ? "single" : only ? "stretch" : "workout"});
 }
 function startWalk(){ const m = S.settings.walk;
   startProgram([{t:"ready", secs:5, kind:"ready", label:"Get ready", title:"Easy walk", meta:`${m} minutes · easy pace`},
@@ -871,7 +924,7 @@ function viewToday(){
   h += `<div class="hero ${day.type} fade">${ringSVG(p.frac, 84, 9, "#fff", pct + "%")}
         <span class="tag">${P.tag}</span><h3>${P.title}</h3><p>${P.sub}</p>`;
   if (day.type === "rehab" || day.type === "upper"){
-    const mins = P.ex.reduce((s,id)=>s + exSecs(id), 0);
+    const mins = P.ex.concat(grpIds(day.type, "warm"), grpIds(day.type, "cool")).reduce((s,id)=>s + exSecs(id), 0);
     const left = P.ex.filter(id => !lg.ex[id]).length;
     h += `<div class="meta"><div><b>${P.ex.length}</b>exercises</div><div><b>~${fmtMin(mins)}</b>total</div><div><b>${p.exDone}/${P.ex.length}</b>done</div></div>
           <button class="bigbtn" id="go">${left ? `▶&nbsp; ${left === P.ex.length ? "Start workout" : "Continue workout"}` : "✓&nbsp; All done — do it again"}</button>`;
@@ -885,10 +938,12 @@ function viewToday(){
   h += checkinCard(lg);
   if (P.ex.length){
     h += `<div class="sec-t"><h2>Exercises</h2><span>tap for how-to</span></div>`;
+    h += stretchRow("warm", day.type, lg);
     h += P.ex.map(id => { const e = EX[id], done = !!lg.ex[id];
       return `<div class="ex ${done?"done":""}" data-ex="${id}"><div class="th" style="background-image:url(${e.img})"></div>
         <div class="bd"><div class="nm">${e.name}</div><div class="ds">${howMany(e)}</div><div class="tm">⏱ ~${fmtMin(exSecs(id))}</div></div>
         <button class="chk ${done?"on":""}" data-chk="${id}" aria-label="done">${CHECK}</button></div>`; }).join("");
+    h += stretchRow("cool", day.type, lg);
   }
   // food preview
   h += `<div class="sec-t"><h2>Today's food</h2><span>${mealSummary(sel)}</span></div>`;
@@ -897,6 +952,26 @@ function viewToday(){
   h += `<div class="safety" style="margin-top:14px">⚠️ <div>Only once a doctor or physio says it's OK. Stop if anything hurts, clicks painfully or swells.</div></div>`;
   return h;
 }
+function stretchRow(g, type, lg){
+  const ids = grpIds(type, g); if (!ids.length) return "";
+  const done = ids.every(id => lg.ex[id]), G = GRP[g], secs = ids.reduce((s,id)=>s + exSecs(id), 0);
+  return `<div class="ex stx ${done?"done":""}" data-grp="${g}"><div class="stk">${ids.slice(0,3).map(id=>`<span style="background-image:url(${EX[id].img})"></span>`).join("")}</div>
+    <div class="bd"><span class="stpill">${G.when.toUpperCase()}</span><div class="nm">${G.title}</div><div class="ds">${ids.length} stretches · ${HOLD[g]} s holds</div><div class="tm">⏱ ~${fmtMin(secs)}</div></div>
+    <button class="chk ${done?"on":""}" data-gchk="${g}" aria-label="done">${CHECK}</button></div>`;
+}
+function stretchSheet(g){
+  const type = dayOf(sel).type, ids = grpIds(type, g), G = GRP[g], done = grpDone(sel, g);
+  openSheet(`<div style="font-size:40px;line-height:1">${G.emo}</div><h3 style="margin-top:8px">${G.title}</h3>
+    <div style="color:var(--mut);font-size:14px;line-height:1.5">${G.sub} · about ${fmtMin(ids.reduce((s,id)=>s + exSecs(id), 0))}</div>
+    <div class="stl">${ids.map((id,n) => { const e = EX[id];
+      return `<div class="sti"><div class="th" style="background-image:url(${e.img})"></div><div style="flex:1;min-width:0"><b>${n+1}. ${e.name}</b><span>${e.how}</span><i>${howMany(e)}</i></div></div>`; }).join("")}</div>
+    <div class="safety" style="margin-bottom:14px">🫶 <div>A mild pull only — never pain. Breathe slowly and don't bounce.</div></div>
+    <button class="bigbtn" id="sheetGo" style="background:linear-gradient(140deg,#8C6CFF,#4B2DB8);color:#fff">▶&nbsp; Start ${G.title.toLowerCase()}</button>
+    <button class="bigbtn ghost" id="sheetDone" style="background:var(--card2)">${done ? "Mark as not done" : "✓ Mark as done"}</button>`);
+  $("sheetGo").onclick = () => { closeSheet(); startWorkout(g); };
+  $("sheetDone").onclick = () => { setGrp(g, !done); closeSheet(); toast(done ? "Unticked" : "Stretched ✓"); };
+}
+function setGrp(g, on){ const lg = L(sel); grpIds(dayOf(sel).type, g).forEach(id => { if (on) lg.ex[id] = 1; else delete lg.ex[id]; }); save(); render(); }
 const SCOL = {eat:"var(--teal)", swap:"var(--orange)", skip:"var(--red)"};
 const SICO = {eat:"✓", swap:"⇄", skip:"✕"};
 function mealCard(m, i, lg, open){
@@ -1309,6 +1384,8 @@ $("app").addEventListener("click", e => {
   if ((el = q("[data-wadd]"))){ const lg = L(sel), was = lg.water || 0; lg.water = Math.max(0, Math.min(24, was + +el.dataset.wadd)); save(); render();
     if (lg.water > was){ beep(660, 60, .12); if (was < WATER_GOAL && lg.water >= WATER_GOAL) toast("3 L — fully hydrated! 💧"); else if (Math.floor(lg.water / BOTTLE) > Math.floor(was / BOTTLE)) toast("Bottle finished 💪"); else toast(`+${fmtL(lg.water - was)} · ${fmtL(lg.water)} today`); }
     return; }
+  if ((el = q("[data-gchk]"))){ const g = el.dataset.gchk, on = !grpDone(sel, g); setGrp(g, on); if (on){ beep(880,80); toast("Stretched ✓"); } return; }
+  if ((el = q("[data-grp]"))){ stretchSheet(el.dataset.grp); return; }
   if ((el = q("[data-meal]"))){ recipeSheet(+el.dataset.meal); return; }
   if ((el = q("[data-ex]"))){ exSheet(el.dataset.ex); return; }
   if ((el = q("[data-walk]"))){ S.settings.walk = +el.dataset.walk; save(); render(); return; }
