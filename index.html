@@ -170,6 +170,16 @@ input,textarea{user-select:text;-webkit-user-select:text}
 .wt .wv .big{font-size:34px;font-weight:850;letter-spacing:-1px;font-variant-numeric:tabular-nums}
 .wt .wv .big small{font-size:15px;color:var(--mut);font-weight:650;letter-spacing:0;margin-left:3px}
 .wt .wv .sub{font-size:13px;color:var(--mut);margin-top:2px}
+.wt .btl{flex-wrap:wrap;max-width:150px}
+.w7{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.w7 .hd{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);font-weight:650;margin-bottom:8px}
+.w7 .bars{display:flex;gap:6px;align-items:flex-end;height:86px}
+.w7 .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;min-width:0}
+.w7 .v{font-size:10.5px;color:var(--mut);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.w7 .b{width:100%;max-width:30px;border-radius:7px 7px 3px 3px;background:rgba(98,168,255,.32);min-height:3px;transition:height .4s}
+.w7 .d{font-size:10.5px;color:var(--dim);font-weight:700}
+.w7 .c.on .b{background:linear-gradient(#8CC4FF,#2F7BF6)}
+.w7 .c.on .v,.w7 .c.on .d{color:#cfe3ff}
 .wbtn{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;margin-top:14px}
 .wbtn button{padding:10px 4px;border-radius:12px;background:rgba(98,168,255,.12);color:#cfe3ff;font-weight:750;font-size:13px;line-height:1.2;transition:.15s}
 .wbtn button small{display:block;font-size:11px;color:var(--mut);font-weight:650;margin-top:1px}
@@ -499,7 +509,7 @@ window.addEventListener("error", e => { const m = (e.message || "Error") + (e.li
 window.addEventListener("unhandledrejection", e => rrErrs.push("Promise: " + (e.reason && e.reason.message || e.reason)));
 setTimeout(() => { const a = document.getElementById("app"); if (a && !a.children.length) rrFail("The app didn't start. " + (rrErrs[0] || "No error was reported.")); }, 3000);
 </script>
-<script src="data.js?v=21"></script>
+<script src="data.js?v=22"></script>
 <script>if (!window.RR_DATA) { rrFail("The meal data didn't load. Check your internet, then tap Reload."); throw new Error("data.js missing"); }</script><script>
 "use strict";
 /* ================= PLAN ================= */
@@ -1009,8 +1019,8 @@ function segBar(c, tot){
 function legend(c, extra){
   return `<div class="legend"><span><i style="background:var(--teal)"></i><b>${c.eat}</b> eaten</span><span><i style="background:var(--orange)"></i><b>${c.swap}</b> swapped</span><span><i style="background:var(--red)"></i><b>${c.skip}</b> skipped</span>${extra||""}</div>`;
 }
-/* water: lg.water = glasses of 250 ml. Goal 3 L = 12 glasses = two 1.5 L bottles */
-const GLASS_ML = 250, WATER_GOAL = 12, BOTTLE = 6;
+/* water: lg.water = glasses of 250 ml; 6 glasses = one 1.5 L bottle. Intake only, no goal */
+const GLASS_ML = 250, BOTTLE = 6;   // log in 250 ml glasses; 6 glasses = one 1.5 L bottle. Intake only — no goal (user's call)
 const fmtL = n => (n * GLASS_ML / 1000).toFixed(2).replace(/0$/, "").replace(/\.0$/, "") + " L";
 function bottleSVG(frac, k){
   const f = Math.max(0, Math.min(1, frac)), top = 30, bot = 92, h = (bot - top) * f;
@@ -1022,13 +1032,22 @@ function bottleSVG(frac, k){
     <rect x="14" y="0" width="12" height="5" rx="1.5" fill="${f >= 1 ? "#1FC7A6" : "rgba(255,255,255,.35)"}"/>
     ${[1,2,3,4,5].map(j => `<line x1="9" x2="13" y1="${(bot - (bot - top) * j / 6).toFixed(1)}" y2="${(bot - (bot - top) * j / 6).toFixed(1)}" stroke="rgba(255,255,255,.3)" stroke-width="1"/>`).join("")}</svg>`;
 }
+function waterWords(n){ const b = Math.floor(n / BOTTLE), g = n % BOTTLE, p = [];
+  if (b) p.push(`${b} bottle${b > 1 ? "s" : ""}`); if (g) p.push(`${g} glass${g > 1 ? "es" : ""}`);
+  return p.length ? p.join(" + ") : "Nothing logged yet"; }
 function waterCard(lg){
-  const n = lg.water || 0, left = Math.max(0, WATER_GOAL - n);
-  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>💧 Water</b>
-      <span style="color:var(--mut);font-size:13px">goal 3 L · 2 bottles</span></div>
-    <div class="wt"><div class="btl">${[0,1].map(b => `<figure>${bottleSVG((n - b * BOTTLE) / BOTTLE, b)}1.5 L</figure>`).join("")}</div>
-      <div class="wv"><div class="big">${fmtL(n).replace(" L","")}<small>L / 3 L</small></div>
-        <div class="sub">${left ? `${fmtL(left)} to go · ${left} glass${left === 1 ? "" : "es"}` : "Goal reached — well done 💧"}</div></div></div>
+  const n = lg.water || 0, nb = Math.min(4, Math.max(1, Math.ceil(n / BOTTLE) + (n && n % BOTTLE === 0 && n < 24 ? 1 : 0)));
+  // last 7 days ending on the selected day — plain intake, no target line
+  const days = [...Array(7)].map((_, i) => { const d = new Date(sel); d.setDate(d.getDate() - 6 + i); return {d, w: (S.log[iso(d)] || {}).water || 0}; });
+  const mx = Math.max(6, ...days.map(x => x.w)), logged = days.filter(x => x.w), avg = logged.length ? logged.reduce((a,x)=>a + x.w, 0) / logged.length : 0;
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>💧 Water today</b>
+      <span style="color:var(--mut);font-size:13px">1 glass = 250 ml</span></div>
+    <div class="wt"><div class="btl">${[...Array(nb)].map((_, b) => `<figure>${bottleSVG((n - b * BOTTLE) / BOTTLE, b)}1.5 L</figure>`).join("")}</div>
+      <div class="wv"><div class="big">${fmtL(n).replace(" L","")}<small>L</small></div>
+        <div class="sub">${waterWords(n)}</div></div></div>
+    <div class="w7"><div class="hd"><span>Last 7 days</span><span>${avg ? `avg ${fmtL(Math.round(avg))} a day` : ""}</span></div>
+      <div class="bars">${days.map(x => `<div class="c ${iso(x.d) === iso(sel) ? "on" : ""}"><span class="v">${x.w ? fmtL(x.w).replace(" L","") : "–"}</span>
+        <span class="b" style="height:${(x.w / mx * 58).toFixed(1)}px"></span><span class="d">${DAYS3[planIdx(x.d)][0]}</span></div>`).join("")}</div></div>
     <div class="wbtn"><button data-wadd="1">+ Glass<small>250 ml</small></button><button data-wadd="3">+ ½ bottle<small>750 ml</small></button>
       <button data-wadd="6">+ Bottle<small>1.5 L</small></button><button class="undo" data-wadd="-1" aria-label="Undo one glass">↶</button></div></div>`;
 }
@@ -1407,7 +1426,7 @@ $("app").addEventListener("click", e => {
   if ((el = q("[data-tip]"))){ const [c, i] = el.dataset.tip.split(":"); hTip[c] = +i; render(); return; }
   if ((el = q("[data-rng]"))){ S.hRange = +el.dataset.rng; hTip = {}; save(); render(); return; }
   if ((el = q("[data-wadd]"))){ const lg = L(sel), was = lg.water || 0; lg.water = Math.max(0, Math.min(24, was + +el.dataset.wadd)); save(); render();
-    if (lg.water > was){ beep(660, 60, .12); if (was < WATER_GOAL && lg.water >= WATER_GOAL) toast("3 L — fully hydrated! 💧"); else if (Math.floor(lg.water / BOTTLE) > Math.floor(was / BOTTLE)) toast("Bottle finished 💪"); else toast(`+${fmtL(lg.water - was)} · ${fmtL(lg.water)} today`); }
+    if (lg.water > was){ beep(660, 60, .12); if (Math.floor(lg.water / BOTTLE) > Math.floor(was / BOTTLE)) toast("Bottle finished 💪"); else toast(`+${fmtL(lg.water - was)} · ${fmtL(lg.water)} today`); }
     return; }
   if ((el = q("[data-gchk]"))){ const g = el.dataset.gchk, on = !grpDone(sel, g); setGrp(g, on); if (on){ beep(880,80); toast("Stretched ✓"); } return; }
   if ((el = q("[data-sgo]"))) return startWorkout(el.dataset.sgo);
