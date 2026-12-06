@@ -144,11 +144,60 @@ input,textarea{user-select:text;-webkit-user-select:text}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:6px 10px;border-radius:99px}
 .pill.ok{background:rgba(31,199,166,.15);color:var(--teal)} .pill.bad{background:rgba(255,92,108,.15);color:var(--red)}
 
-/* water */
-.water{display:flex;justify-content:space-between;gap:6px;margin-top:10px}
-.drop{flex:1;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center;transition:.2s}
-.drop svg{width:18px;height:22px}
-.drop.on{background:linear-gradient(180deg,#62A8FF,#2F7BF6);box-shadow:0 6px 14px rgba(47,123,246,.35)}
+/* water — tracked in 250 ml glasses, shown as litres + two 1.5 L bottles */
+.wt{display:flex;align-items:center;gap:16px;margin-top:12px}
+.wt .btl{display:flex;gap:10px;flex:none}
+.wt .btl figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:var(--dim);font-weight:700}
+.wt .btl svg{width:40px;height:96px;display:block}
+.wt .wv{flex:1;min-width:0}
+.wt .wv .big{font-size:34px;font-weight:850;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.wt .wv .big small{font-size:15px;color:var(--mut);font-weight:650;letter-spacing:0;margin-left:3px}
+.wt .wv .sub{font-size:13px;color:var(--mut);margin-top:2px}
+.wbtn{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;margin-top:14px}
+.wbtn button{padding:10px 4px;border-radius:12px;background:rgba(98,168,255,.12);color:#cfe3ff;font-weight:750;font-size:13px;line-height:1.2;transition:.15s}
+.wbtn button small{display:block;font-size:11px;color:var(--mut);font-weight:650;margin-top:1px}
+.wbtn button:active{transform:scale(.95);background:rgba(98,168,255,.25)}
+.wbtn button.undo{background:var(--card2);color:var(--mut);padding:10px 14px;font-size:16px}
+.wliq{transition:y .6s cubic-bezier(.2,.8,.2,1), height .6s cubic-bezier(.2,.8,.2,1)}
+/* meal card → recipe */
+.meal .rcp{margin:8px 0 0 58px;font-size:13px;color:var(--mut);line-height:1.4}
+.meal .slot .mins{color:var(--blue2);text-transform:none;letter-spacing:0}
+.meal .chev{width:30px;height:30px;border-radius:50%;background:rgba(98,168,255,.12);color:var(--blue2);display:grid;place-items:center;font-size:20px;font-weight:700;flex:none;line-height:1;padding-bottom:2px}
+/* recipe sheet */
+.rc-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 6px 0}
+.rc-em{width:96px;height:96px;border-radius:30px;display:grid;place-items:center;font-size:52px;
+  background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.22),rgba(255,255,255,.04) 70%);border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 18px 40px rgba(0,0,0,.35);animation:rcPop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes rcPop{from{transform:scale(.6) rotate(-8deg);opacity:0}}
+.rc-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}
+.rc-meta span{font-size:12.5px;font-weight:750;padding:5px 10px;border-radius:99px;background:var(--card2);color:#c9d3e4}
+.rc-meta span.slot{background:rgba(98,168,255,.14);color:var(--blue2);text-transform:uppercase;letter-spacing:.6px;font-size:11.5px}
+.rc-h{font-size:23px;font-weight:850;letter-spacing:-.4px;margin:12px 0 4px;line-height:1.2}
+.rc-por{font-size:14px;color:var(--mut);line-height:1.4}
+.rc-sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 8px}
+.rc-sec h4{margin:0;font-size:13px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--mut)}
+.rc-sec span{font-size:12.5px;color:var(--dim);font-weight:700}
+.rc-ing{border-radius:18px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.rc-ing button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);transition:.2s}
+.rc-ing button:last-child{border-bottom:0}
+.rc-ing i{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.25);flex:none;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:900;transition:.2s}
+.rc-ing .n{flex:1;font-weight:650;font-size:15px;min-width:0}
+.rc-ing .q{font-size:13.5px;color:var(--mut);text-align:right;max-width:52%}
+.rc-ing button.on i{background:var(--teal);border-color:var(--teal);color:#06241e}
+.rc-ing button.on .n{color:var(--mut);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.3)}
+.rc-steps{position:relative;padding-left:4px}
+.rc-steps button{position:relative;display:flex;gap:14px;width:100%;text-align:left;padding:0 0 18px;align-items:flex-start}
+.rc-steps button:not(:last-child):before{content:"";position:absolute;left:15px;top:34px;bottom:2px;width:2px;background:var(--line);border-radius:2px}
+.rc-steps .no{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:850;font-size:14px;background:var(--card2);color:#c9d3e4;transition:.25s}
+.rc-steps .tx{font-size:15.5px;line-height:1.45;padding-top:5px;transition:.25s}
+.rc-steps button.cur .no{background:#fff;color:#0B1530;box-shadow:0 0 0 5px rgba(255,255,255,.12)}
+.rc-steps button.on .no{background:var(--teal);color:#06241e}
+.rc-steps button.on .tx{color:var(--dim)}
+.rc-tip{display:flex;gap:10px;padding:13px 14px;border-radius:16px;background:rgba(255,196,77,.09);border:1px solid rgba(255,196,77,.22);color:#ffe3a6;font-size:14px;line-height:1.45}
+.rc-cta{position:sticky;bottom:calc(-1 * (var(--safe-b) + 18px));margin:18px -18px calc(-1 * (var(--safe-b) + 18px));padding:12px 18px calc(var(--safe-b) + 18px);
+  background:linear-gradient(180deg,rgba(18,26,44,0),#121A2C 30%)}
+.rc-cta button{width:100%;padding:16px;border-radius:18px;font-weight:850;font-size:17px;background:linear-gradient(140deg,#2BE0B5,#14A383);color:#fff;box-shadow:0 10px 26px rgba(31,199,166,.3)}
+.rc-cta button.done{background:var(--card2);color:var(--teal);box-shadow:none}
 
 /* week */
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -429,7 +478,7 @@ window.addEventListener("error", e => { const m = (e.message || "Error") + (e.li
 window.addEventListener("unhandledrejection", e => rrErrs.push("Promise: " + (e.reason && e.reason.message || e.reason)));
 setTimeout(() => { const a = document.getElementById("app"); if (a && !a.children.length) rrFail("The app didn't start. " + (rrErrs[0] || "No error was reported.")); }, 3000);
 </script>
-<script src="data.js?v=17"></script>
+<script src="data.js?v=18"></script>
 <script>if (!window.RR_DATA) { rrFail("The meal data didn't load. Check your internet, then tap Reload."); throw new Error("data.js missing"); }</script><script>
 "use strict";
 /* ================= PLAN ================= */
@@ -859,10 +908,9 @@ function mealCard(m, i, lg, open){
   const btn = (k, label) => `<button class="${s === k ? "on " + k : ""}" data-mact="${i}:${k}">${label}</button>`;
   return `<div class="meal ${s ? "st-" + s : ""} ${open?"open":""}" data-meal="${i}">
     <div class="row"><div class="em">${m.emoji}${s ? `<span class="badge-s" style="background:${SCOL[s]}">${SICO[s]}</span>` : ""}</div>
-    <div style="flex:1;min-width:0"><div class="slot">${m.slot}</div><div class="nm">${m.name}</div></div></div>
+    <div style="flex:1;min-width:0"><div class="slot">${m.slot} <span class="mins">· ⏱ ${info.mins} min</span></div><div class="nm">${m.name}</div></div><span class="chev" aria-hidden="true">›</span></div>
     ${line}
-    <div class="por">${info.portion}</div>
-    <div class="ing">${info.items.map(it=>`<div><span>${it.q !== 1 ? it.q + " × " : ""}${it.n}</span><span>${it.s}</span></div>`).join("")}</div>
+    <div class="rcp">${info.portion}</div>
     <div class="mact">${btn("eat","✓ Ate it")}${btn("swap","⇄ Swapped")}${btn("skip","✕ Skipped")}</div></div>`;
 }
 function segBar(c, tot){
@@ -872,10 +920,28 @@ function segBar(c, tot){
 function legend(c, extra){
   return `<div class="legend"><span><i style="background:var(--teal)"></i><b>${c.eat}</b> eaten</span><span><i style="background:var(--orange)"></i><b>${c.swap}</b> swapped</span><span><i style="background:var(--red)"></i><b>${c.skip}</b> skipped</span>${extra||""}</div>`;
 }
+/* water: lg.water = glasses of 250 ml. Goal 3 L = 12 glasses = two 1.5 L bottles */
+const GLASS_ML = 250, WATER_GOAL = 12, BOTTLE = 6;
+const fmtL = n => (n * GLASS_ML / 1000).toFixed(2).replace(/0$/, "").replace(/\.0$/, "") + " L";
+function bottleSVG(frac, k){
+  const f = Math.max(0, Math.min(1, frac)), top = 30, bot = 92, h = (bot - top) * f;
+  return `<svg viewBox="0 0 40 96"><defs><clipPath id="bc${k}"><path d="M15 2h10v8c0 3 9 6 9 16v62a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V26c0-10 9-13 9-16z"/></clipPath>
+    <linearGradient id="bg${k}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8CC4FF"/><stop offset="1" stop-color="#2F7BF6"/></linearGradient></defs>
+    <g clip-path="url(#bc${k})"><rect x="0" y="0" width="40" height="96" fill="rgba(255,255,255,.06)"/>
+    <rect class="wliq" x="0" y="${(bot - h).toFixed(1)}" width="40" height="${(h + 4).toFixed(1)}" fill="url(#bg${k})"/></g>
+    <path d="M15 2h10v8c0 3 9 6 9 16v62a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V26c0-10 9-13 9-16z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+    <rect x="14" y="0" width="12" height="5" rx="1.5" fill="${f >= 1 ? "#1FC7A6" : "rgba(255,255,255,.35)"}"/>
+    ${[1,2,3,4,5].map(j => `<line x1="9" x2="13" y1="${(bot - (bot - top) * j / 6).toFixed(1)}" y2="${(bot - (bot - top) * j / 6).toFixed(1)}" stroke="rgba(255,255,255,.3)" stroke-width="1"/>`).join("")}</svg>`;
+}
 function waterCard(lg){
-  const drop = on => `<svg viewBox="0 0 18 22"><path d="M9 1C9 1 2 9 2 14a7 7 0 0 0 14 0C16 9 9 1 9 1z" fill="${on?"#fff":"none"}" stroke="${on?"#fff":"#62A8FF"}" stroke-width="1.8"/></svg>`;
-  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>💧 Water</b><span style="color:var(--mut);font-size:13px">${lg.water||0} / 8 glasses</span></div>
-    <div class="water">${[...Array(8)].map((_,i)=>`<button class="drop ${i < (lg.water||0) ? "on":""}" data-water="${i+1}">${drop(i < (lg.water||0))}</button>`).join("")}</div></div>`;
+  const n = lg.water || 0, left = Math.max(0, WATER_GOAL - n);
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>💧 Water</b>
+      <span style="color:var(--mut);font-size:13px">goal 3 L · 2 bottles</span></div>
+    <div class="wt"><div class="btl">${[0,1].map(b => `<figure>${bottleSVG((n - b * BOTTLE) / BOTTLE, b)}1.5 L</figure>`).join("")}</div>
+      <div class="wv"><div class="big">${fmtL(n).replace(" L","")}<small>L / 3 L</small></div>
+        <div class="sub">${left ? `${fmtL(left)} to go · ${left} glass${left === 1 ? "" : "es"}` : "Goal reached — well done 💧"}</div></div></div>
+    <div class="wbtn"><button data-wadd="1">+ Glass<small>250 ml</small></button><button data-wadd="3">+ ½ bottle<small>750 ml</small></button>
+      <button data-wadd="6">+ Bottle<small>1.5 L</small></button><button class="undo" data-wadd="-1" aria-label="Undo one glass">↶</button></div></div>`;
 }
 function viewMeals(){
   const day = dayOf(sel), lg = peek(sel), c = mealCounts(sel), n = c.eat + c.swap + c.skip;
@@ -887,10 +953,10 @@ function viewMeals(){
         <div class="amt">${c.eat}<small>/ ${NM} meals</small></div></div>${pill}</div>
         ${segBar(c, NM)}${legend(c)}</div>`;
   h += day.meals.map((m,i) => mealCard(m, i, lg, false)).join("");
-  h += `<div class="note">Tap a meal to see what goes in it. Ate something else or skipped? Log it honestly — it still counts.</div>`;
+  h += `<div class="note">Tap a meal for its recipe. Ate something else or skipped? Log it honestly — it still counts.</div>`;
   h += waterCard(lg);
   h += `<div class="card"><b>Every day</b><div style="color:var(--mut);font-size:14px;line-height:1.6;margin-top:6px">
-        • Protein at every main meal<br>• Keep rice — just watch the portion (~1 cup cooked)<br>• Water through the day, more in the heat<br>• Limit sugary drinks, juice, sweets and fried food</div></div>`;
+        • Protein at every main meal<br>• No rice — potatoes, sweet potato, bread, oats or noodles instead<br>• Water through the day, more in the heat<br>• Limit sugary drinks, juice, sweets and fried food</div></div>`;
   return h;
 }
 function viewWeek(){
@@ -901,7 +967,7 @@ function viewWeek(){
   h += `<div class="stats fade"><div class="stat fire"><div class="v">${calcStreak()} 🔥</div><div class="l">day streak</div></div>
         <div class="stat"><div class="v">${workouts}</div><div class="l">workouts done</div></div>
         <div class="stat"><div class="v">${Math.round(secs/60)}</div><div class="l">minutes trained</div></div>
-        <div class="stat"><div class="v">${water}</div><div class="l">glasses of water</div></div></div>`;
+        <div class="stat"><div class="v">${fmtL(water).replace(" L","")}<small style="font-size:15px;color:var(--mut)"> L</small></div><div class="l">water drunk</div></div></div>`;
   h += `<div class="sec-t"><h2>Days</h2><span>tap to open</span></div>`;
   h += ds.map(d => { const day = dayOf(d), P = PLAN[day.type], p = dayProgress(d);
     return `<div class="wk ${iso(d)===t?"today":""}" data-open="${iso(d)}">${ringSVG(p.frac, 46, 5, p.full ? "#1FC7A6" : "#62A8FF", Math.round(p.frac*100))}
@@ -936,6 +1002,33 @@ function foodWeekCard(ds){
   else if (c.swap > c.eat) tip = ["🧭", "More swaps than plan meals. Pick the one meal that's hardest and prep it ahead."];
   if (tip) h += `<div class="insight"><span>${tip[0]}</span><div>${tip[1]}</div></div>`;
   return h + `</div>`;
+}
+
+/* ================= RECIPE SHEET ================= */
+function recipeSheet(i){
+  const m = dayOf(sel).meals[i], r = D.meals[m.name], ate = mstate(peek(sel), i)?.s === "eat";
+  const got = new Set(), done = new Set();
+  openSheet(`<div class="rc-hero"><div class="rc-em">${r.emoji || m.emoji}</div>
+      <div class="rc-meta"><span class="slot">${m.slot}</span><span>⏱ ${r.mins} min</span><span>${r.steps.length} steps</span><span>1 serving</span></div>
+      <div class="rc-h">${m.name}</div><div class="rc-por">${r.portion}</div></div>
+    <div class="rc-sec"><h4>You need</h4><span id="rcGot">tap to tick off</span></div>
+    <div class="rc-ing">${r.items.map((it, k) => `<button data-rg="${k}"><i></i><span class="n">${it.n}</span><span class="q">${it.s}</span></button>`).join("")}</div>
+    <div class="rc-sec"><h4>Steps</h4><span id="rcDone">tap each step when done</span></div>
+    <div class="rc-steps">${r.steps.map((s, k) => `<button data-rs="${k}" class="${k === 0 ? "cur" : ""}"><span class="no">${k+1}</span><span class="tx">${s}</span></button>`).join("")}</div>
+    ${r.tip ? `<div class="rc-tip"><span>💡</span><div>${r.tip}</div></div>` : ""}
+    <div class="rc-cta"><button id="rcAte" class="${ate ? "done" : ""}">${ate ? "✓ Eaten — nice" : "✓ I ate this"}</button></div>`);
+  const sh = $("sheet"); sh.scrollTop = 0;
+  sh.querySelectorAll("[data-rg]").forEach(b => b.onclick = () => { const k = +b.dataset.rg;
+    got.has(k) ? got.delete(k) : got.add(k); b.classList.toggle("on", got.has(k)); b.querySelector("i").textContent = got.has(k) ? "✓" : "";
+    $("rcGot").textContent = got.size === r.items.length ? "all ready ✓" : `${got.size} of ${r.items.length} ready`; });
+  const steps = [...sh.querySelectorAll("[data-rs]")];
+  steps.forEach(b => b.onclick = () => { const k = +b.dataset.rs;
+    done.has(k) ? done.delete(k) : done.add(k);
+    const next = r.steps.findIndex((_, j) => !done.has(j));
+    steps.forEach((x, j) => { x.classList.toggle("on", done.has(j)); x.classList.toggle("cur", j === next); x.querySelector(".no").textContent = done.has(j) ? "✓" : j + 1; });
+    $("rcDone").textContent = next < 0 ? "all done — enjoy! 🍽️" : `${done.size} of ${r.steps.length} done`;
+    if (next < 0) beep(880, 90); });
+  $("rcAte").onclick = () => { closeSheet(); if (!ate){ beep(880, 80); setMeal(i, {s:"eat"}, "On plan — nice 🍽️"); } };
 }
 
 /* ================= MEAL STATUS SHEETS ================= */
@@ -1147,7 +1240,7 @@ function viewHistory(){
     const tags = [];
     if (p.exTot) tags.push(`💪 ${p.exDone}/${p.exTot}`);
     tags.push(`<span class="ml">🍽 ${ml}</span>`);
-    if (lg.water) tags.push(`💧 ${lg.water}`);
+    if (lg.water) tags.push(`💧 ${fmtL(lg.water)}`);
     if (lg.sec) tags.push(`⏱ ${Math.max(1, Math.round(lg.sec/60))} min`);
     if (typeof lg.kg === "number") tags.push(`⚖️ ${fmtKg(lg.kg)}`);
     if (typeof lg.pain === "number") tags.push(`🦵 ${lg.pain}/10`);
@@ -1213,8 +1306,10 @@ $("app").addEventListener("click", e => {
   if ((el = q("[data-ci]"))){ if (el.dataset.today) sel = today(); el.dataset.ci === "kg" ? kgSheet() : painSheet(); return; }
   if ((el = q("[data-tip]"))){ const [c, i] = el.dataset.tip.split(":"); hTip[c] = +i; render(); return; }
   if ((el = q("[data-rng]"))){ S.hRange = +el.dataset.rng; hTip = {}; save(); render(); return; }
-  if ((el = q("[data-water]"))){ const lg = L(sel), n = +el.dataset.water; lg.water = lg.water === n ? n - 1 : n; save(); render(); if (lg.water === 8) toast("8 glasses — hydrated! 💧"); return; }
-  if ((el = q("[data-meal]"))){ el.classList.toggle("open"); return; }
+  if ((el = q("[data-wadd]"))){ const lg = L(sel), was = lg.water || 0; lg.water = Math.max(0, Math.min(24, was + +el.dataset.wadd)); save(); render();
+    if (lg.water > was){ beep(660, 60, .12); if (was < WATER_GOAL && lg.water >= WATER_GOAL) toast("3 L — fully hydrated! 💧"); else if (Math.floor(lg.water / BOTTLE) > Math.floor(was / BOTTLE)) toast("Bottle finished 💪"); else toast(`+${fmtL(lg.water - was)} · ${fmtL(lg.water)} today`); }
+    return; }
+  if ((el = q("[data-meal]"))){ recipeSheet(+el.dataset.meal); return; }
   if ((el = q("[data-ex]"))){ exSheet(el.dataset.ex); return; }
   if ((el = q("[data-walk]"))){ S.settings.walk = +el.dataset.walk; save(); render(); return; }
   if ((el = q("[data-tg]"))){ const k = el.dataset.tg; S.settings[k] = !S.settings[k]; save(); render(); if (k === "beep" && S.settings.beep){ audioUnlock(); beep(880, 90); } return; }
