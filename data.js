@@ -620,6 +620,61 @@ window.RR_DATA = {
    ],
    "tip": "One pot for all the veg = one pot to wash."
   },
+  "Spicy garlic shrimp + broccoli": {
+   "emoji": "🍤",
+   "mins": 12,
+   "portion": "1 big handful shrimp · 2 fists broccoli · 1 slice bread",
+   "items": [
+    {
+     "n": "Shrimp, peeled",
+     "q": 1,
+     "s": "1 big handful (≈ 12 medium)"
+    },
+    {
+     "n": "Broccoli",
+     "q": 1,
+     "s": "2 fists of florets"
+    },
+    {
+     "n": "Garlic",
+     "q": 1,
+     "s": "2 cloves, sliced"
+    },
+    {
+     "n": "Chili flakes",
+     "q": 1,
+     "s": "½ tsp (or 1 fresh chili)"
+    },
+    {
+     "n": "Olive oil",
+     "q": 1,
+     "s": "2 tsp"
+    },
+    {
+     "n": "Lemon",
+     "q": 1,
+     "s": "½"
+    },
+    {
+     "n": "Salt",
+     "q": 1,
+     "s": "pinch"
+    },
+    {
+     "n": "Whole-grain bread",
+     "q": 1,
+     "s": "1 slice"
+    }
+   ],
+   "steps": [
+    "Frozen shrimp? Cold water 5 min to thaw. Pat them dry.",
+    "Hot pan, the oil: broccoli + 2 tbsp water, lid on, 3 min.",
+    "Push the broccoli aside. Garlic + chili flakes, 30 sec.",
+    "Add the shrimp: 2 min a side, until pink and curled.",
+    "Salt, squeeze the lemon over. Bread on the side."
+   ],
+   "tip": "C-shape = cooked, O-shape = overcooked. Pull them off as soon as they turn pink."
+  },
   "Lentil soup + whole-grain bread + salad": {
    "emoji": "🍲",
    "mins": 30,
@@ -823,8 +878,8 @@ window.RR_DATA = {
     },
     {
      "slot": "Dinner",
-     "emoji": "🍠",
-     "name": "Grilled salmon, sweet potato + big salad"
+     "emoji": "🍤",
+     "name": "Spicy garlic shrimp + broccoli"
     }
    ]
   }
