@@ -905,8 +905,8 @@ window.RR_DATA = {
     },
     {
      "slot": "Dinner",
-     "emoji": "🐠",
-     "name": "Baked fish with lemon + roasted veg"
+     "emoji": "🍲",
+     "name": "Chicken & vegetable soup + bread"
     }
    ]
   },
@@ -989,8 +989,8 @@ window.RR_DATA = {
     },
     {
      "slot": "Dinner",
-     "emoji": "🍲",
-     "name": "Chicken & vegetable soup + bread"
+     "emoji": "🐠",
+     "name": "Baked fish with lemon + roasted veg"
     }
    ]
   },
@@ -1015,5 +1015,32 @@ window.RR_DATA = {
     }
    ]
   }
- ]
+ ],
+ "pools": {
+  "Breakfast": [
+   "Eggs on whole-grain toast + banana",
+   "Eggs on whole-grain toast + berries",
+   "Eggs on whole-grain toast + orange",
+   "Greek yogurt bowl with oats, berries + chia",
+   "Oats with milk, banana + walnuts",
+   "Oats with milk, berries + chia seeds"
+  ],
+  "Lunch": [
+   "Chicken & avocado sandwich",
+   "Chicken wrap + salad",
+   "Chickpea & veg bowl + pita",
+   "Grilled fish, potatoes, carrots + tomatoes",
+   "Tuna pasta salad",
+   "Veggie omelette + toast + salad"
+  ],
+  "Dinner": [
+   "Baked fish with lemon + roasted veg",
+   "Chicken & vegetable soup + bread",
+   "Garlic shrimp pasta",
+   "Grilled salmon, sweet potato + big salad",
+   "Sardines, sweet potato + big salad",
+   "Spicy garlic shrimp + broccoli",
+   "Tofu & veg stir-fry with noodles"
+  ]
+ }
 };

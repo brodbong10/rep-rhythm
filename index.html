@@ -543,7 +543,7 @@ window.addEventListener("error", e => { const m = (e.message || "Error") + (e.li
 window.addEventListener("unhandledrejection", e => rrErrs.push("Promise: " + (e.reason && e.reason.message || e.reason)));
 setTimeout(() => { const a = document.getElementById("app"); if (a && !a.children.length) rrFail("The app didn't start. " + (rrErrs[0] || "No error was reported.")); }, 3000);
 </script>
-<script src="data.js?v=27"></script>
+<script src="data.js?v=28"></script>
 <script>if (!window.RR_DATA) { rrFail("The meal data didn't load. Check your internet, then tap Reload."); throw new Error("data.js missing"); }</script><script>
 "use strict";
 /* ================= PLAN ================= */
@@ -634,13 +634,39 @@ for (const k in S.log){ const v = S.log[k];
   if (!v.meals || typeof v.meals !== "object") v.meals = {};
   if (typeof v.water !== "number") v.water = 0;
   if (typeof v.sec !== "number") v.sec = 0; }
-S.settings = Object.assign({voice:true,count:true,beep:true,min:30,max:70,walk:20,goal:90,fast:"off",fastFrom:12}, S.settings);
+S.settings = Object.assign({voice:true,count:true,beep:true,min:30,max:70,walk:20,goal:90,fast:"off",fastFrom:12,shuffle:true}, S.settings);
 setNM();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ STORE_OK = false; } };
 const iso = d => { const z = new Date(d); z.setMinutes(z.getMinutes() - z.getTimezoneOffset()); return z.toISOString().slice(0,10); };
 const today = () => { const d = new Date(); d.setHours(12,0,0,0); return d; };
 const planIdx = d => (d.getDay() + 6) % 7;                 // Mon = 0
-const dayOf = d => D.week[planIdx(d)];
+/* weekly meal shuffle (user: "randomly put the 19 recipes"): each recipe stays in its slot; every week from
+   SHUF_FROM gets its own mix, fixed for that week (seeded by the date). Rules: no recipe two days running in a slot,
+   never seafood at both lunch and dinner on one day. Earlier weeks keep the fixed plan so old logs still match. */
+const SHUF_FROM = "2026-12-07", SLOTS3 = ["Breakfast","Lunch","Dinner"], SEA = /fish|salmon|sardine|shrimp|tuna/i, wkCache = {};
+function rng(seed){ return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function weekPlan(mon){
+  if (mon in wkCache) return wkCache[mon];
+  const R = rng(Math.round(Date.parse(mon + "T12:00:00Z") / 86400000) * 7919 + 17);
+  const sh = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const fill = p => { const a = sh(p); while (a.length < 7) a.push(p[Math.floor(R() * p.length)]); return sh(a).slice(0, 7); };
+  let cols = null;
+  for (let k = 0; k < 400 && !cols; k++){
+    const c = SLOTS3.map(s => fill(D.pools[s])); let ok = true;
+    for (let d = 0; d < 7 && ok; d++){
+      for (let s = 0; s < 3; s++) if (d > 0 && c[s][d] === c[s][d-1]) ok = false;
+      if (SEA.test(c[1][d]) && SEA.test(c[2][d])) ok = false; }
+    if (ok) cols = c;
+  }
+  return wkCache[mon] = cols && [...Array(7)].map((_, d) => SLOTS3.map((s, k) => ({slot:s, emoji:(D.meals[cols[k][d]] || {}).emoji || "🍽️", name:cols[k][d]})));
+}
+function dayOf(d){
+  const base = D.week[planIdx(d)];
+  if (!S.settings.shuffle || !D.pools) return base;
+  const m = new Date(d); m.setDate(m.getDate() - planIdx(m)); const mon = iso(m);
+  if (mon < SHUF_FROM) return base;
+  const p = weekPlan(mon); return p ? Object.assign({}, base, {meals:p[planIdx(d)]}) : base;
+}
 const L = d => (S.log[iso(d)] ||= {ex:{}, meals:{}, water:0, sec:0});
 const peek = d => S.log[iso(d)] || {ex:{}, meals:{}, water:0, sec:0};
 let sel = today(), tab = "today";
@@ -1459,6 +1485,7 @@ function viewSettings(){
   const num = (k, v, step, unit) => `<div class="num"><button data-num="${k}" data-d="${-step}">−</button><b>${v}${unit}</b><button data-num="${k}" data-d="${step}">+</button></div>`;
   return header("Settings", "Make it yours") + `
     <div class="card"><div class="set-row"><div class="l"><b>Beeps</b><span>Tick every second, chime at the end</span></div>${tg("beep", s.beep)}</div></div>
+    <div class="card"><div class="set-row"><div class="l"><b>Shuffle meals every week</b><span>${s.shuffle ? "Each week gets a new mix of your 19 recipes" : "Same week of meals on repeat"}</span></div>${tg("shuffle", s.shuffle)}</div></div>
     <div class="card"><div class="set-row"><div class="l"><b>Sunday walk</b><span>Default length</span></div>${num("walk", s.walk, 5, " min")}</div>
       <div class="set-row"><div class="l"><b>Goal weight</b><span>Shown on the History chart</span></div>${num("goal", s.goal, 1, " kg")}</div></div>
     <div class="card"><b>How the timer works</b><div style="color:var(--mut);font-size:14px;line-height:1.6;margin-top:6px">
