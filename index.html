@@ -313,7 +313,10 @@ input,textarea{user-select:text;-webkit-user-select:text}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;opacity:0;pointer-events:none;transition:.25s}
 .scrim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:560px;margin:0 auto;background:#121A2C;border-radius:28px 28px 0 0;
-  padding:10px 18px calc(var(--safe-b) + 18px);transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);max-height:92vh;overflow:auto;border-top:1px solid var(--line)}
+  padding:10px 18px calc(var(--safe-b) + 18px);transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);max-height:84vh;max-height:84dvh;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--line)}
+.sh-top{position:sticky;top:-10px;z-index:5;margin:-10px -18px 0;padding:10px 18px 2px;background:linear-gradient(#121A2C 72%,rgba(18,26,44,0))}
+.sh-x{position:absolute;right:14px;top:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:21px;line-height:1;display:grid;place-items:center}
+.sh-x:active{transform:scale(.9)}
 .sheet.on{transform:none}
 .grab{width:42px;height:5px;border-radius:9px;background:rgba(255,255,255,.2);margin:4px auto 14px}
 .sheet .pic{width:100%;aspect-ratio:4/3;border-radius:20px;background:#fff center/contain no-repeat}
@@ -496,7 +499,7 @@ window.addEventListener("error", e => { const m = (e.message || "Error") + (e.li
 window.addEventListener("unhandledrejection", e => rrErrs.push("Promise: " + (e.reason && e.reason.message || e.reason)));
 setTimeout(() => { const a = document.getElementById("app"); if (a && !a.children.length) rrFail("The app didn't start. " + (rrErrs[0] || "No error was reported.")); }, 3000);
 </script>
-<script src="data.js?v=20"></script>
+<script src="data.js?v=21"></script>
 <script>if (!window.RR_DATA) { rrFail("The meal data didn't load. Check your internet, then tap Reload."); throw new Error("data.js missing"); }</script><script>
 "use strict";
 /* ================= PLAN ================= */
@@ -547,10 +550,11 @@ const HOLD = {warm:20, cool:30, rest:30};
 const STRETCH = {
   rehab:{warm:["ham","calf","quad","hip"], cool:["ham","quad","fig4","it","k2c"]},
   upper:{warm:["xbody","tri","neck","door"], cool:["door","xbody","tri","neck","ham","calf"]},
-  rest: {rest:["ham","calf","quad","hip","fig4","k2c","door","neck"]},   // rest days: whole-body recovery stretch
+  rest: {rest:["ham","calf","quad","hip","fig4","k2c","door","neck"]},
+  walk: {warm:["calf","hip","ham"], cool:["calf","quad","ham","hip","it"]},   // walk day: legs loose before, longer holds after   // rest days: whole-body recovery stretch
 };
-const GRP = {warm:{title:"Warm-up stretch", when:"Before", emo:"🌅", sub:"Before your workout · gentle 20 s holds wake the muscles up"},
-             cool:{title:"Cool-down stretch", when:"After", emo:"🌙", sub:"After your workout · 30 s holds ease tight muscles"},
+const GRP = {warm:{title:"Warm-up stretch", when:"Before", emo:"🌅", sub:"Before you move · gentle 20 s holds wake the muscles up"},
+             cool:{title:"Cool-down stretch", when:"After", emo:"🌙", sub:"After you move · 30 s holds ease tight muscles"},
              rest:{title:"Rest-day stretch", when:"Recovery", emo:"🧘", sub:"Rest day · slow 30 s holds keep your knees and hips loose"}};
 const PLAN = {
   rehab:{tag:"Knee rehab", title:"Knee Rehab", sub:"Build the muscles that protect your knees.", ex:["quad","slr","bridge","clam"]},
@@ -560,7 +564,7 @@ const PLAN = {
 };
 for (const k in STR) for (const g of ["warm","cool","rest"])
   EX[g[0] + "_" + k] = Object.assign({}, STR[k], {stretch:g, reps:1, sets:1, rest:0, phases:[["Stretch & hold", HOLD[g], "stretch"]]});
-const grpIds = (type, g) => (STRETCH[type] ? STRETCH[type][g] : []).map(k => g[0] + "_" + k);
+const grpIds = (type, g) => ((STRETCH[type] && STRETCH[type][g]) || []).map(k => g[0] + "_" + k);
 const grpDone = (d, g) => { const ids = grpIds(dayOf(d).type, g), lg = peek(d); return ids.length > 0 && ids.every(id => lg.ex[id]); };
 const D = window.RR_DATA;
 const DAYS3 = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
@@ -720,7 +724,7 @@ function enter(s){
   tm.className = "timer k-" + (s.t === "phase" ? s.kind : s.t === "timed" ? (s.ice ? "ice" : "timed") : s.t);
   $("tTitle").textContent = s.title || e.name || "";
   const exIds = [...new Set(T.steps.filter(x=>x.id && EX[x.id]).map(x=>x.id))];
-  $("tCnt").textContent = exIds.length > 1 ? `${exIds.indexOf(s.id)+1}/${exIds.length}` : (s.t === "timed" ? "⏱" : "1/1");
+  $("tCnt").textContent = s.t === "timed" || (s.t === "ready" && !s.id) ? "⏱" : exIds.length > 1 ? `${exIds.indexOf(s.id)+1}/${exIds.length}` : "1/1";
   // slide the picture + ring in when the exercise changes
   if (T.lastId !== undefined && s.id !== T.lastId){
     const cls = (T.forceDir || T.navDir) > 0 ? "swipe-r" : "swipe-l";
@@ -887,9 +891,13 @@ function startWorkout(only){
   const steps = list.flatMap((id, i) => buildEx(id, i === 0));
   startProgram(steps, {kind: GRP[only] ? "stretch" : only ? "single" : "workout"});
 }
-function startWalk(){ const m = S.settings.walk;
-  startProgram([{t:"ready", secs:5, kind:"ready", label:"Get ready", title:"Easy walk", meta:`${m} minutes · easy pace`},
-                {t:"timed", secs:m*60, label:"Walk", title:"Easy walk", meta:"Easy pace · flat ground · stop if it hurts", say:`Start walking. ${m} minutes.`}], {kind:"walk", walk:true}); }
+function startWalk(){ const m = S.settings.walk, type = dayOf(sel).type, again = !!L(sel).ex.walk;
+  const warm = again || !grpDone(sel, "warm") ? grpIds(type, "warm") : [], cool = again || !grpDone(sel, "cool") ? grpIds(type, "cool") : [];
+  const steps = warm.flatMap((id, i) => buildEx(id, i === 0));
+  steps.push({t:"ready", secs: warm.length ? 10 : 5, kind:"ready", label: warm.length ? "Shoes on — let's walk" : "Get ready", title:"Easy walk", meta:`${m} minutes · easy pace`});
+  steps.push({t:"timed", secs:m*60, label:"Walk", title:"Easy walk", meta:"Easy pace · flat ground · stop if it hurts", say:`Start walking. ${m} minutes.`});
+  cool.forEach(id => steps.push(...buildEx(id, false)));
+  startProgram(steps, {kind:"walk", walk:true}); }
 function startIce(){ startProgram([{t:"timed", secs:900, ice:true, label:"Ice your knees", title:"Ice", meta:"Wrap ice in a cloth · 15 minutes", say:"Ice your knees for fifteen minutes."}], {kind:"ice", ice:true}); }
 
 /* ================= RENDER ================= */
@@ -932,7 +940,7 @@ function viewToday(){
           <button class="bigbtn" id="go">${left ? `▶&nbsp; ${left === P.ex.length ? "Start workout" : "Continue workout"}` : "✓&nbsp; All done — do it again"}</button>`;
   } else if (day.type === "walk"){
     h += `<div class="chips">${[15,20,30].map(m=>`<button class="chip ${S.settings.walk===m?"on":""}" data-walk="${m}">${m} min</button>`).join("")}</div>
-          <button class="bigbtn" id="walk">${lg.ex.walk ? "✓&nbsp; Walk done — go again" : "▶&nbsp; Start walk"}</button>`;
+          <button class="bigbtn" id="walk">${lg.ex.walk ? "✓&nbsp; Walk done — go again" : "▶&nbsp; Start walk + stretches"}</button>`;
   } else {
     const rIds = grpIds(day.type, "rest");
     if (rIds.length) h += `<button class="bigbtn" data-sgo="rest">${grpDone(sel, "rest") ? "✓&nbsp; Stretched — go again" : `🧘&nbsp; Start stretch · ~${fmtMin(rIds.reduce((s,id)=>s + exSecs(id), 0))}`}</button>`;
@@ -940,7 +948,8 @@ function viewToday(){
   }
   h += `</div>`;
   h += checkinCard(lg);
-  if (!P.ex.length && grpIds(day.type, "rest").length) h += `<div class="sec-t"><h2>Stretching</h2><span>tap for how-to</span></div>` + stretchRow("rest", day.type, lg);
+  if (!P.ex.length){ const rows = ["warm","rest","cool"].map(g => stretchRow(g, day.type, lg)).join("");
+    if (rows) h += `<div class="sec-t"><h2>Stretching</h2><span>${day.type === "walk" ? "before & after your walk" : "tap for how-to"}</span></div>` + rows; }
   if (P.ex.length){
     h += `<div class="sec-t"><h2>Exercises</h2><span>tap for how-to</span></div>`;
     h += stretchRow("warm", day.type, lg);
@@ -1353,8 +1362,19 @@ function render(){
 }
 
 /* ================= SHEET ================= */
-function openSheet(html){ $("sheet").innerHTML = '<div class="grab"></div>' + html; $("sheet").classList.add("on"); $("scrim").classList.add("on"); }
-function closeSheet(){ $("sheet").classList.remove("on"); $("scrim").classList.remove("on"); }
+function openSheet(html){ const sh = $("sheet");
+  sh.innerHTML = '<div class="sh-top"><div class="grab"></div><button class="sh-x" id="shX" aria-label="Close">✕</button></div>' + html;
+  sh.scrollTop = 0; sh.style.transform = ""; sh.classList.add("on"); $("scrim").classList.add("on"); $("shX").onclick = closeSheet; }
+function closeSheet(){ const sh = $("sheet"); sh.style.transform = ""; sh.style.transition = ""; sh.classList.remove("on"); $("scrim").classList.remove("on"); }
+// swipe the sheet down to close it (from the top of its content)
+(() => { const sh = $("sheet"); let y0 = null, dy = 0;
+  sh.addEventListener("touchstart", e => { if (sh.scrollTop > 2){ y0 = null; return; } y0 = e.touches[0].clientY; dy = 0; }, {passive:true});
+  sh.addEventListener("touchmove", e => { if (y0 === null) return; dy = e.touches[0].clientY - y0;
+    if (dy > 0 && sh.scrollTop <= 0){ sh.style.transition = "none"; sh.style.transform = `translateY(${dy}px)`; }
+    else if (dy < -8){ y0 = null; sh.style.transition = ""; sh.style.transform = ""; } }, {passive:true});
+  sh.addEventListener("touchend", () => { if (y0 === null) return; y0 = null; sh.style.transition = "";
+    if (dy > 90) closeSheet(); else sh.style.transform = ""; });
+})();
 $("scrim").onclick = closeSheet;
 function exSheet(id){
   const e = EX[id], done = !!peek(sel).ex[id];
