@@ -276,55 +276,59 @@ window.RR_DATA = {
    ],
    "tip": "Cook 3 breasts at once. Fridge 3 days → lunch in 5 min."
   },
-  "Lentil dal + chapati + broccoli": {
-   "emoji": "🍛",
-   "mins": 25,
-   "portion": "⅓ cup dry lentils · 1 chapati · 2 fists broccoli",
+  "Tuna pasta salad": {
+   "emoji": "🥗",
+   "mins": 15,
+   "portion": "1 can tuna · 1 fist pasta (cooked) · big handful veg",
    "items": [
     {
-     "n": "Red lentils",
+     "n": "Tuna in water",
      "q": 1,
-     "s": "⅓ cup dry (5 tbsp)"
+     "s": "1 can, drained"
     },
     {
-     "n": "Onion",
+     "n": "Whole-wheat pasta",
+     "q": 1,
+     "s": "1 fist dry (≈ ½ cup)"
+    },
+    {
+     "n": "Cucumber",
      "q": 1,
      "s": "½"
     },
     {
-     "n": "Garlic",
+     "n": "Cherry tomatoes",
      "q": 1,
-     "s": "1 clove"
+     "s": "1 handful"
     },
     {
-     "n": "Turmeric + cumin",
+     "n": "Sweetcorn",
      "q": 1,
-     "s": "½ tsp each"
+     "s": "2 tbsp"
     },
     {
      "n": "Olive oil",
      "q": 1,
-     "s": "1 tsp"
+     "s": "2 tsp"
     },
     {
-     "n": "Whole-wheat chapati",
+     "n": "Lemon",
      "q": 1,
-     "s": "1"
+     "s": "½"
     },
     {
-     "n": "Broccoli",
+     "n": "Salt + pepper",
      "q": 1,
-     "s": "2 fists of florets"
+     "s": "pinch"
     }
    ],
    "steps": [
-    "Rinse the lentils until the water runs clear.",
-    "Pot, the oil: fry chopped onion and garlic 3 min.",
-    "Add the spices, lentils and 2 cups water. Simmer 15 min, stirring now and then.",
-    "Steam or boil the broccoli 4 min meanwhile.",
-    "Salt to taste. Serve with a warm chapati."
+    "Boil the pasta as the pack says. Rinse with cold water.",
+    "Chop the cucumber, halve the tomatoes.",
+    "Mix pasta, tuna, veg and corn in a bowl.",
+    "Dress with the oil, lemon, salt and pepper."
    ],
-   "tip": "Make double — it's even better the next day."
+   "tip": "Make it the night before — it tastes better cold from the fridge."
   },
   "Grilled fish, potatoes, carrots + tomatoes": {
    "emoji": "🐟",
@@ -675,20 +679,15 @@ window.RR_DATA = {
    ],
    "tip": "C-shape = cooked, O-shape = overcooked. Pull them off as soon as they turn pink."
   },
-  "Lentil soup + whole-grain bread + salad": {
+  "Chicken & vegetable soup + bread": {
    "emoji": "🍲",
-   "mins": 30,
-   "portion": "⅓ cup dry lentils · 2 slices bread · small salad",
+   "mins": 25,
+   "portion": "1 palm-size breast · 2 fists veg · 2 slices bread",
    "items": [
     {
-     "n": "Red lentils",
+     "n": "Chicken breast",
      "q": 1,
-     "s": "⅓ cup dry (5 tbsp)"
-    },
-    {
-     "n": "Onion",
-     "q": 1,
-     "s": "½"
+     "s": "1 palm-size piece, cubed"
     },
     {
      "n": "Carrot",
@@ -696,14 +695,24 @@ window.RR_DATA = {
      "s": "1"
     },
     {
-     "n": "Garlic",
+     "n": "Potato",
      "q": 1,
-     "s": "1 clove"
+     "s": "1 small (egg-size)"
     },
     {
-     "n": "Cumin",
+     "n": "Zucchini or celery",
      "q": 1,
-     "s": "½ tsp"
+     "s": "1 fist, chopped"
+    },
+    {
+     "n": "Onion",
+     "q": 1,
+     "s": "½"
+    },
+    {
+     "n": "Chicken stock cube",
+     "q": 1,
+     "s": "½ cube"
     },
     {
      "n": "Olive oil",
@@ -714,25 +723,15 @@ window.RR_DATA = {
      "n": "Whole-grain bread",
      "q": 1,
      "s": "2 slices"
-    },
-    {
-     "n": "Lemon",
-     "q": 1,
-     "s": "½"
-    },
-    {
-     "n": "Small salad",
-     "q": 1,
-     "s": "1 handful lettuce · 1 tomato"
     }
    ],
    "steps": [
-    "Pot, the oil: fry chopped onion, carrot and garlic 4 min.",
-    "Add the lentils, cumin and 3 cups water. Simmer 20 min.",
-    "Mash or blend until smooth. Salt and a squeeze of lemon.",
-    "Serve with the bread and salad."
+    "Pot, the oil: soften the chopped onion 3 min.",
+    "Add the chicken cubes, 2 min until white all over.",
+    "Add the veg, stock cube and 3 cups water. Simmer 15 min.",
+    "Pepper, a squeeze of lemon if you like. Bread on the side."
    ],
-   "tip": "Freeze extra bowls — reheat in 3 minutes."
+   "tip": "Cut everything small — it cooks faster and eats like a stew."
   }
  },
  "week": [
@@ -768,8 +767,8 @@ window.RR_DATA = {
     },
     {
      "slot": "Lunch",
-     "emoji": "🍛",
-     "name": "Lentil dal + chapati + broccoli"
+     "emoji": "🥗",
+     "name": "Tuna pasta salad"
     },
     {
      "slot": "Dinner",
@@ -858,7 +857,7 @@ window.RR_DATA = {
     {
      "slot": "Dinner",
      "emoji": "🍲",
-     "name": "Lentil soup + whole-grain bread + salad"
+     "name": "Chicken & vegetable soup + bread"
     }
    ]
   },
