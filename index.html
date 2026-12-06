@@ -293,7 +293,7 @@ input,textarea{user-select:text;-webkit-user-select:text}
 /* tab bar */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px 12px calc(var(--safe-b) + 8px);
   background:rgba(10,15,28,.78);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border-top:1px solid var(--line)}
-.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
 /* daily check-in */
 .ci{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .ci button{display:flex;align-items:center;gap:10px;padding:14px;border-radius:20px;background:var(--card);border:1px solid var(--line);text-align:left;transition:.15s}
@@ -472,7 +472,6 @@ input,textarea{user-select:text;-webkit-user-select:text}
 
 <nav class="tabs"><div class="in">
   <button class="tab" data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Today</button>
-  <button class="tab" data-tab="meals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v8a3 3 0 0 0 6 0V3M7 3v18M17 21V3c-2.5 1-4 4-4 8h4"/></svg>Meals</button>
   <button class="tab" data-tab="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Week</button>
   <button class="tab" data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>History</button>
   <button class="tab" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
@@ -543,7 +542,7 @@ window.addEventListener("error", e => { const m = (e.message || "Error") + (e.li
 window.addEventListener("unhandledrejection", e => rrErrs.push("Promise: " + (e.reason && e.reason.message || e.reason)));
 setTimeout(() => { const a = document.getElementById("app"); if (a && !a.children.length) rrFail("The app didn't start. " + (rrErrs[0] || "No error was reported.")); }, 3000);
 </script>
-<script src="data.js?v=29"></script>
+<script src="data.js?v=30"></script>
 <script>if (!window.RR_DATA) { rrFail("The meal data didn't load. Check your internet, then tap Reload."); throw new Error("data.js missing"); }</script><script>
 "use strict";
 /* ================= PLAN ================= */
@@ -612,12 +611,6 @@ const grpIds = (type, g) => ((STRETCH[type] && STRETCH[type][g]) || []).map(k =>
 const grpDone = (d, g) => { const ids = grpIds(dayOf(d).type, g), lg = peek(d); return ids.length > 0 && ids.every(id => lg.ex[id]); };
 const D = window.RR_DATA;
 const DAYS3 = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-let NM = 3;   // meals per day: breakfast, lunch, dinner — 2 when intermittent fasting is on (breakfast skipped)
-/* intermittent fasting: meals only. S.settings.fast = "off" | "14:10" | "16:8" | "18:6", fastFrom = hour the eating window opens */
-const FAST = {"14:10":10, "16:8":8, "18:6":6};
-const fastOn = () => !!FAST[S.settings.fast];
-const mealOn = i => !(fastOn() && +i === 0);
-const setNM = () => { NM = fastOn() ? 2 : 3; };
 
 /* ================= STORE ================= */
 const KEY = "repRhythm.v1";
@@ -634,70 +627,24 @@ for (const k in S.log){ const v = S.log[k];
   if (!v.meals || typeof v.meals !== "object") v.meals = {};
   if (typeof v.water !== "number") v.water = 0;
   if (typeof v.sec !== "number") v.sec = 0; }
-S.settings = Object.assign({voice:true,count:true,beep:true,min:30,max:70,walk:20,goal:90,fast:"off",fastFrom:12,shuffle:true}, S.settings);
-setNM();
+S.settings = Object.assign({voice:true,count:true,beep:true,min:30,max:70,walk:20,goal:90}, S.settings);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ STORE_OK = false; } };
 const iso = d => { const z = new Date(d); z.setMinutes(z.getMinutes() - z.getTimezoneOffset()); return z.toISOString().slice(0,10); };
 const today = () => { const d = new Date(); d.setHours(12,0,0,0); return d; };
 const planIdx = d => (d.getDay() + 6) % 7;                 // Mon = 0
-/* weekly meal shuffle (user: "randomly put the 19 recipes"): each recipe stays in its slot; every week from
-   SHUF_FROM gets its own mix, fixed for that week (seeded by the date). Rules: no recipe two days running in a slot,
-   never seafood at both lunch and dinner on one day. Earlier weeks keep the fixed plan so old logs still match. */
-const SHUF_FROM = "2026-12-07", SLOTS3 = ["Breakfast","Lunch","Dinner"], SEA = /fish|salmon|sardine|shrimp|tuna/i, wkCache = {};
-function rng(seed){ return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function weekPlan(mon){
-  if (mon in wkCache) return wkCache[mon];
-  const R = rng(Math.round(Date.parse(mon + "T12:00:00Z") / 86400000) * 7919 + 17);
-  const sh = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const fill = p => { const a = sh(p); while (a.length < 7) a.push(p[Math.floor(R() * p.length)]); return sh(a).slice(0, 7); };
-  let cols = null;
-  for (let k = 0; k < 400 && !cols; k++){
-    const c = SLOTS3.map(s => fill(D.pools[s])); let ok = true;
-    for (let d = 0; d < 7 && ok; d++){
-      for (let s = 0; s < 3; s++) if (d > 0 && c[s][d] === c[s][d-1]) ok = false;
-      if (SEA.test(c[1][d]) && SEA.test(c[2][d])) ok = false; }
-    if (ok) cols = c;
-  }
-  if (!cols) return wkCache[mon] = null;
-  // recipe VERSION per day: each recipe starts at a random version this week; a recipe used twice gets the next one
-  const nv = nm => 1 + (((D.meals[nm] || {}).v) || []).length, off = {}, cnt = {};
-  return wkCache[mon] = [...Array(7)].map((_, d) => SLOTS3.map((s, k) => { const nm = cols[k][d];
-    if (!(nm in off)){ off[nm] = Math.floor(R() * nv(nm)); cnt[nm] = 0; }
-    const v = (off[nm] + cnt[nm]++) % nv(nm), r = rcp({name:nm, v});
-    return {slot:s, emoji:r.emoji || "🍽️", name:nm, v}; }));
-}
-// the recipe a planned meal points to: the base recipe, or version v (1, 2 …) merged over it; .title = the name to show
-function rcp(m){ const b = D.meals[m.name] || {}, x = m.v ? (b.v || [])[m.v - 1] : null;
-  return x ? Object.assign({}, b, x) : Object.assign({}, b, {title: m.name}); }
-function dayOf(d){
-  const base = D.week[planIdx(d)];
-  if (!S.settings.shuffle || !D.pools) return base;
-  const m = new Date(d); m.setDate(m.getDate() - planIdx(m)); const mon = iso(m);
-  if (mon < SHUF_FROM) return base;
-  const p = weekPlan(mon); return p ? Object.assign({}, base, {meals:p[planIdx(d)]}) : base;
-}
+const dayOf = d => D.week[planIdx(d)];
 const L = d => (S.log[iso(d)] ||= {ex:{}, meals:{}, water:0, sec:0});
 const peek = d => S.log[iso(d)] || {ex:{}, meals:{}, water:0, sec:0};
 let sel = today(), tab = "today";
 
 function weekDates(ref){ const m = new Date(ref); m.setDate(m.getDate() - planIdx(m)); return [...Array(7)].map((_,i)=>{const x=new Date(m); x.setDate(m.getDate()+i); return x;}); }
-function exList(d){ const t = dayOf(d).type; return t === "walk" ? ["walk"] : PLAN[t].ex; }
+function exList(d){ const t = dayOf(d).type; return t === "walk" ? ["walk"] : t === "rest" ? grpIds(t, "rest") : PLAN[t].ex; }
 function dayProgress(d){
   const lg = peek(d), ex = exList(d);
-  const exDone = ex.filter(k => lg.ex[k]).length, mDone = mealsLogged(d);
-  const tot = ex.length + NM; return {exDone, exTot:ex.length, mDone, frac:(exDone + mDone)/tot, full: exDone === ex.length && mDone >= NM};
+  const exDone = ex.filter(k => lg.ex[k]).length, exTot = ex.length;
+  return {exDone, exTot, frac: exTot ? exDone / exTot : 0, full: exTot > 0 && exDone === exTot};
 }
-/* meal status: null (not logged) | {s:"eat"} | {s:"swap", what, q:"good|ok|treat"} | {s:"skip", why} */
-function mstate(lg, i){ const v = lg.meals[i]; if (!v) return null; if (typeof v !== "object" || !v.s) return {s:"eat"}; return v; }
-const QUAL = {good:["🥗","Healthy"], ok:["😐","Okay"], treat:["🍔","Treat"]};
-const REASONS = [["😶","Not hungry"],["⏰","No time"],["🌙","Fasting"],["🤷","Forgot"]];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function mealCounts(d){ const lg = peek(d), c = {eat:0, swap:0, skip:0, treat:0};
-  dayOf(d).meals.forEach((m,i) => { if (!mealOn(i)) return; const st = mstate(lg,i); if (!st) return; c[st.s]++; if (st.s === "swap" && st.q === "treat") c.treat++; }); return c; }
-const mealsLogged = d => { const c = mealCounts(d); return c.eat + c.swap + c.skip; };
-function mealSummary(d){ const c = mealCounts(d), parts = [];
-  if (c.eat) parts.push(`${c.eat} eaten`); if (c.swap) parts.push(`${c.swap} swapped`); if (c.skip) parts.push(`${c.skip} skipped`);
-  return parts.length ? parts.join(" · ") : `0/${NM} logged`; }
 
 /* ================= STEPS ================= */
 function buildEx(id, first){
@@ -931,9 +878,9 @@ function finish(){
   $("fin").innerHTML = `<div class="trophy">${ctx?.ice ? "🧊" : "🏆"}</div><h2>${ctx?.ice ? "Ice done" : ctx?.kind === "stretch" ? "Stretch done!" : "Workout complete!"}</h2>
     <p>${ctx?.ice ? "Nice recovery." : ctx?.kind === "stretch" ? "Loose muscles, happier knees." : "Every rep makes your knees stronger."}</p>
     <div class="stats"><div class="stat"><div class="v">${Math.max(1, Math.round(secs/60))}</div><div class="l">minutes</div></div>
-    <div class="stat"><div class="v">${p.exDone}/${p.exTot || 0}</div><div class="l">exercises today</div></div>
+    <div class="stat"><div class="v">${p.exDone}/${p.exTot || 0}</div><div class="l">${dayOf(sel).type === "rest" ? "stretches today" : "exercises today"}</div></div>
     <div class="stat"><div class="v">${streak}🔥</div><div class="l">day streak</div></div>
-    <div class="stat"><div class="v">${p.mDone}/${NM}</div><div class="l">meals logged</div></div></div>
+    <div class="stat"><div class="v">${Math.max(1, Math.round((peek(sel).sec || 0)/60))}</div><div class="l">minutes today</div></div></div>
     <button class="bigbtn" id="finOk">Done</button>`;
   $("fin").classList.remove("hidden"); confetti();
   $("finOk").onclick = () => { $("fin").classList.add("hidden"); $("confetti").classList.add("hidden"); render(); };
@@ -959,7 +906,9 @@ function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add(
 function calcStreak(){
   let d = today(), n = 0;
   if (!dayProgress(d).full) d.setDate(d.getDate() - 1);
-  for (let k = 0; k < 400; k++){ if (dayProgress(d).full){ n++; d.setDate(d.getDate() - 1); } else break; }
+  for (let k = 0; k < 400; k++){ const p = dayProgress(d);
+    if (p.full) n++; else if (dayOf(d).type !== "rest") break;
+    d.setDate(d.getDate() - 1); }
   return n;
 }
 function startWorkout(only){
@@ -1044,9 +993,6 @@ function viewToday(){
         <button class="chk ${done?"on":""}" data-chk="${id}" aria-label="done">${CHECK}</button></div>`; }).join("");
     h += stretchRow("cool", day.type, lg);
   }
-  // food preview
-  h += `<div class="sec-t"><h2>Today's food</h2><span>${mealSummary(sel)}</span></div>`;
-  h += mealsList(day, lg, false);
   h += waterCard(lg);
   h += `<div class="safety" style="margin-top:14px">⚠️ <div>Only once a doctor or physio says it's OK. Stop if anything hurts, clicks painfully or swells.</div></div>`;
   return h;
@@ -1071,84 +1017,6 @@ function stretchSheet(g){
   $("sheetDone").onclick = () => { setGrp(g, !done); closeSheet(); toast(done ? "Unticked" : "Stretched ✓"); };
 }
 function setGrp(g, on){ const lg = L(sel); grpIds(dayOf(sel).type, g).forEach(id => { if (on) lg.ex[id] = 1; else delete lg.ex[id]; }); save(); render(); }
-const hm = x => `${String(((x % 24) + 24) % 24).padStart(2,"0")}:00`;
-const fmtHM = m => m >= 60 ? `${Math.floor(m/60)}h ${String(m%60).padStart(2,"0")}m` : `${m} min`;
-// 24-hour dial: midnight at the top, teal arc = eating window, purple = fasting, white dot = now
-function dialSVG(F, W, size, now, label, sub){
-  const c = size/2, r = size/2 - size*0.09, sw = size*0.11, C = 2*Math.PI*r;
-  const pt = (h, rr) => { const a = (h/24)*2*Math.PI - Math.PI/2; return [c + rr*Math.cos(a), c + rr*Math.sin(a)]; };
-  let s = `<svg viewBox="0 0 ${size} ${size}"><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${W ? "rgba(140,108,255,.55)" : "rgba(255,255,255,.12)"}" stroke-width="${sw}"/>`;
-  if (W) s += `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#1FC7A6" stroke-width="${sw}" stroke-dasharray="${(C*W/24).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-C*F/24).toFixed(2)}" transform="rotate(-90 ${c} ${c})"/>`;
-  if (size > 80) [0,6,12,18].forEach(q => { const [x, y] = pt(q, r - sw*1.2);
-    s += `<text x="${x.toFixed(1)}" y="${(y + size*0.026).toFixed(1)}" text-anchor="middle" font-size="${size*0.072}" fill="rgba(255,255,255,.38)" font-weight="700">${q}</text>`; });
-  if (now !== undefined){ const [x, y] = pt(now, r); s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(sw*0.62).toFixed(1)}" fill="#fff" stroke="#0B1530" stroke-width="2"/>`; }
-  if (label) s += `<text x="${c}" y="${(c + (sub ? 0 : size*0.06)).toFixed(1)}" text-anchor="middle" font-size="${size*0.16}" font-weight="850" fill="#fff">${label}</text>`;
-  if (sub) s += `<text x="${c}" y="${(c + size*0.13).toFixed(1)}" text-anchor="middle" font-size="${size*0.08}" font-weight="700" fill="rgba(255,255,255,.55)">${sub}</text>`;
-  return s + `</svg>`;
-}
-function fastState(){
-  const W = FAST[S.settings.fast], F = S.settings.fastFrom, d = new Date(), mins = d.getHours()*60 + d.getMinutes(), a = F*60, b = (F + W)*60;
-  const inW = mins >= a && mins < b, left = inW ? b - mins : (mins < a ? a - mins : a + 1440 - mins);
-  return {W, F, inW, left, now: mins/60};
-}
-function fastCard(){
-  const st = fastState();
-  return `<div class="card fastc ${st.inW ? "open" : ""}" data-fast="1" id="fastCard">
-    <div class="fc-grid"><div class="fc-dial">${dialSVG(st.F, st.W, 118, st.now, S.settings.fast, st.inW ? "eating" : "fasting")}</div>
-      <div><div class="fc-k">${st.inW ? "🍽️ Eating window open" : "🌙 Fasting now"}</div>
-        <div class="fc-big">${fmtHM(st.left)}</div>
-        <div class="fc-v">${st.inW ? `until the window closes at ${hm(st.F + st.W)}` : `until you can eat at ${hm(st.F)}`}</div></div></div>
-    <div class="fc-meals"><div><small>🥗 Lunch</small><b>${hm(st.F)}</b></div><div><small>🍽 Dinner by</small><b>${hm(st.F + st.W - 1)}</b></div></div>
-    <div class="fc-note">Breakfast is skipped. While fasting: water, black coffee, plain tea. Add 1 extra egg or a bigger palm of protein to lunch.</div></div>`;
-}
-function mealsList(day, lg, withToggle){
-  if (fastOn()) return fastCard() + day.meals.map((m,i) => mealOn(i) ? mealCard(m, i, lg, false) : "").join("");
-  return (withToggle ? `<div class="card fastoff" data-fast="1"><div class="fo-ic">🌙</div><div style="flex:1;min-width:0"><b>Intermittent fasting</b>
-      <div style="color:var(--mut);font-size:13px;margin-top:2px">Off · 3 meals a day</div></div><span class="go">Set up ›</span></div>` : "")
-    + day.meals.map((m,i) => mealCard(m, i, lg, false)).join("");
-}
-const FOPTS = [["off","Off","3 meals a day"],["14:10","14:10","Gentle start"],["16:8","16:8","Most popular"],["18:6","18:6","Advanced"]];
-function fastSheet(){
-  const s = S.settings, W = FAST[s.fast];
-  openSheet(`<div style="font-size:40px;line-height:1">🌙</div><h3 style="margin-top:8px">Intermittent fasting</h3>
-    <div style="color:var(--mut);font-size:14px;line-height:1.5">Eat only inside a daily window. Changes your meals only — workouts stay the same.</div>
-    <div class="fopt">${FOPTS.map(([k, a, b]) => `<button class="${s.fast === k ? "on" : ""}" data-fset="${k}">${dialSVG(s.fastFrom, FAST[k] || 0, 54)}<div><b>${a}</b><span>${b}</span></div></button>`).join("")}</div>
-    ${W ? `<div class="sec-t" style="margin-top:18px"><h2 style="font-size:16px">Window opens at</h2><span>${hm(s.fastFrom)} → ${hm(s.fastFrom + W)}</span></div>
-    <div class="ftime">${[10,11,12,13,14].map(x => `<button class="${s.fastFrom === x ? "on" : ""}" data-ffrom="${x}">${hm(x)}</button>`).join("")}</div>
-    <div class="fc-note">${24 - W} h fasting · ${W} h eating — 2 meals: lunch at ${hm(s.fastFrom)}, dinner by ${hm(s.fastFrom + W - 1)}.</div>` : ""}
-    <div class="safety" style="margin:16px 0 14px">⚠️ <div>Skip fasting if you are diabetic, on blood-sugar or blood-pressure medicine, or you feel dizzy or weak — ask your doctor first.</div></div>
-    <button class="bigbtn" id="fDone" style="background:linear-gradient(140deg,#8C6CFF,#4B2DB8);color:#fff">Done</button>`);
-  $("fDone").onclick = closeSheet;
-}
-$("sheet").addEventListener("click", e => { const b = e.target.closest("[data-fset],[data-ffrom]"); if (!b) return;
-  const sc = $("sheet").scrollTop;
-  if (b.dataset.fset){ S.settings.fast = b.dataset.fset; beep(880, 60); } else { S.settings.fastFrom = +b.dataset.ffrom; }
-  setNM(); save(); render(); fastSheet(); $("sheet").scrollTop = sc; });
-// keep the fasting countdown live (updates just the card, every 30 s)
-setInterval(() => { const el = $("fastCard"); if (el && fastOn()) el.outerHTML = fastCard(); }, 30000);
-const SCOL = {eat:"var(--teal)", swap:"var(--orange)", skip:"var(--red)"};
-const SICO = {eat:"✓", swap:"⇄", skip:"✕"};
-function mealCard(m, i, lg, open){
-  const info = rcp(m), st = mstate(lg, i), s = st ? st.s : "";
-  let line = "";
-  if (s === "eat") line = `<div class="stline eat">✓ Eaten as planned</div>`;
-  else if (s === "swap") line = `<div class="stline swap">⇄ Had instead: <b>${esc(st.what || "something else")}</b>${st.q ? ` · ${QUAL[st.q][0]} ${QUAL[st.q][1]}` : ""}</div>`;
-  else if (s === "skip") line = `<div class="stline skip">✕ Skipped${st.why ? ` · ${esc(st.why)}` : ""}</div>`;
-  const btn = (k, label) => `<button class="${s === k ? "on " + k : ""}" data-mact="${i}:${k}">${label}</button>`;
-  return `<div class="meal ${s ? "st-" + s : ""} ${open?"open":""}" data-meal="${i}">
-    <div class="row"><div class="em">${m.emoji}${s ? `<span class="badge-s" style="background:${SCOL[s]}">${SICO[s]}</span>` : ""}</div>
-    <div style="flex:1;min-width:0"><div class="slot">${m.slot} <span class="mins">· ⏱ ${info.mins} min</span></div><div class="nm">${info.title}</div></div><span class="chev" aria-hidden="true">›</span></div>
-    ${line}
-    <div class="rcp">${info.portion}</div>
-    <div class="mact">${btn("eat","✓ Ate it")}${btn("swap","⇄ Swapped")}${btn("skip","✕ Skipped")}</div></div>`;
-}
-function segBar(c, tot){
-  const w = n => tot ? (100 * n / tot) : 0;
-  return `<div class="segbar"><i style="width:${w(c.eat)}%;background:var(--teal)"></i><i style="width:${w(c.swap)}%;background:var(--orange)"></i><i style="width:${w(c.skip)}%;background:var(--red);opacity:.75"></i></div>`;
-}
-function legend(c, extra){
-  return `<div class="legend"><span><i style="background:var(--teal)"></i><b>${c.eat}</b> eaten</span><span><i style="background:var(--orange)"></i><b>${c.swap}</b> swapped</span><span><i style="background:var(--red)"></i><b>${c.skip}</b> skipped</span>${extra||""}</div>`;
-}
 /* water: lg.water = glasses of 250 ml; 6 glasses = one 1.5 L bottle. Intake only, no goal */
 const GLASS_ML = 250, BOTTLE = 6;   // log in 250 ml glasses; 6 glasses = one 1.5 L bottle. Intake only — no goal (user's call)
 const fmtL = n => (n * GLASS_ML / 1000).toFixed(2).replace(/0$/, "").replace(/\.0$/, "") + " L";
@@ -1181,26 +1049,10 @@ function waterCard(lg){
     <div class="wbtn"><button data-wadd="1">+ Glass<small>250 ml</small></button><button data-wadd="3">+ ½ bottle<small>750 ml</small></button>
       <button data-wadd="6">+ Bottle<small>1.5 L</small></button><button class="undo" data-wadd="-1" aria-label="Undo one glass">↶</button></div></div>`;
 }
-function viewMeals(){
-  const day = dayOf(sel), lg = peek(sel), c = mealCounts(sel), n = c.eat + c.swap + c.skip;
-  const pill = n < NM ? `<span class="pill" style="background:var(--card2);color:var(--mut)">${NM - n} to log</span>`
-    : c.eat === NM ? `<span class="pill ok">✓ Perfect day</span>`
-    : `<span class="pill" style="background:rgba(255,138,42,.15);color:var(--orange)">✓ All logged</span>`;
-  let h = header("Meals", `${day.day} · knee-friendly eating`) + dayStrip();
-  h += `<div class="card budget fade"><div class="top"><div><div style="color:var(--mut);font-size:13px;font-weight:650">ON PLAN TODAY</div>
-        <div class="amt">${c.eat}<small>/ ${NM} meals</small></div></div>${pill}</div>
-        ${segBar(c, NM)}${legend(c)}</div>`;
-  h += mealsList(day, lg, true);
-  h += `<div class="note">Tap a meal for its recipe. Ate something else or skipped? Log it honestly — it still counts.</div>`;
-  h += waterCard(lg);
-  h += `<div class="card"><b>Every day</b><div style="color:var(--mut);font-size:14px;line-height:1.6;margin-top:6px">
-        • Protein at every main meal<br>• No rice — potatoes, sweet potato, bread, oats or noodles instead<br>• Water through the day, more in the heat<br>• Limit sugary drinks, juice, sweets and fried food</div></div>`;
-  return h;
-}
 function viewWeek(){
   const ds = weekDates(sel), t = iso(today());
   let workouts = 0, secs = 0, water = 0;
-  ds.forEach(d => { const lg = peek(d), p = dayProgress(d); if (p.exTot && p.exDone === p.exTot) workouts++; secs += lg.sec||0; water += lg.water||0; });
+  ds.forEach(d => { const lg = peek(d), p = dayProgress(d); if (p.full && dayOf(d).type !== "rest") workouts++; secs += lg.sec||0; water += lg.water||0; });
   let h = header("This week", `${ds[0].toLocaleDateString("en-GB",{day:"numeric",month:"short"})} – ${ds[6].toLocaleDateString("en-GB",{day:"numeric",month:"short"})}`);
   h += `<div class="stats fade"><div class="stat fire"><div class="v">${calcStreak()} 🔥</div><div class="l">day streak</div></div>
         <div class="stat"><div class="v">${workouts}</div><div class="l">workouts done</div></div>
@@ -1209,102 +1061,10 @@ function viewWeek(){
   h += `<div class="sec-t"><h2>Days</h2><span>tap to open</span></div>`;
   h += ds.map(d => { const day = dayOf(d), P = PLAN[day.type], p = dayProgress(d);
     return `<div class="wk ${iso(d)===t?"today":""}" data-open="${iso(d)}">${ringSVG(p.frac, 46, 5, p.full ? "#1FC7A6" : "#62A8FF", Math.round(p.frac*100))}
-      <div class="bd"><div class="nm">${day.day} · ${P.title}</div><div class="ds">${p.exTot ? `${p.exDone}/${p.exTot} exercises · ` : ""}${p.mDone}/${NM} meals</div></div>
+      <div class="bd"><div class="nm">${day.day} · ${P.title}</div><div class="ds">${day.type === "walk" ? (p.full ? "Walk done" : "Easy walk") : `${p.exDone}/${p.exTot} ${day.type === "rest" ? "stretches" : "exercises"}`}</div></div>
       <span class="badge ${p.full?"full":""}">${p.full ? "✓ Done" : DAYS3[planIdx(d)]}</span></div>`; }).join("");
-  h += foodWeekCard(ds);
-  h += `<div class="note">A day counts for your streak when all its exercises are ticked and all 3 meals are logged (eaten, swapped or skipped).</div>`;
+  h += `<div class="note">A day counts for your streak when all its exercises are ticked (walk day: the walk). Rest days count when you do the rest-day stretch — skipping it never breaks your streak.</div>`;
   return h;
-}
-const SLOT_TIP = {
-  Breakfast: "Breakfast gets skipped most. Make overnight oats the night before — grab and go.",
-  Lunch: "Lunch gets skipped most. Cook a double dinner and pack half for tomorrow.",
-  Dinner: "Dinner gets skipped most. Keep frozen veg + eggs at home for a 10-minute fallback."
-};
-function foodWeekCard(ds){
-  const c = {eat:0, swap:0, skip:0, treat:0}, skipBy = {};
-  ds.forEach(d => { const lg = peek(d);
-    dayOf(d).meals.forEach((m,i) => { if (!mealOn(i)) return; const st = mstate(lg,i); if (!st) return; c[st.s]++;
-      if (st.s === "swap" && st.q === "treat") c.treat++;
-      if (st.s === "skip") skipBy[m.slot] = (skipBy[m.slot]||0) + 1; }); });
-  const tot = c.eat + c.swap + c.skip;
-  let h = `<div class="sec-t"><h2>Food this week</h2><span>${tot}/${ds.length * NM} logged</span></div><div class="card fade">`;
-  if (!tot) return h + `<div style="color:var(--mut);font-size:14px;line-height:1.5">Nothing logged yet. Tap <b style="color:#fff">✓ Ate it</b>, <b style="color:#fff">⇄ Swapped</b> or <b style="color:#fff">✕ Skipped</b> on each meal and your week shows up here.</div></div>`;
-  const pct = Math.round(100 * c.eat / tot);
-  h += `<div style="display:flex;align-items:baseline;gap:8px"><div style="font-size:34px;font-weight:850;letter-spacing:-1px">${pct}%</div><div style="color:var(--mut);font-size:14px;font-weight:650">on plan</div></div>`;
-  h += segBar(c, tot) + legend(c, c.treat ? `<span>🍔 <b>${c.treat}</b> treat${c.treat > 1 ? "s" : ""}</span>` : "");
-  const worst = Object.entries(skipBy).sort((a,b) => b[1] - a[1])[0];
-  let tip = "";
-  if (worst && worst[1] >= 2) tip = ["💡", SLOT_TIP[worst[0]] || `${worst[0]} gets skipped most.`];
-  else if (c.treat >= 2) tip = ["🍔", `${c.treat} treat swaps this week. Fine now and then — try swapping to grilled or home-cooked next time.`];
-  else if (pct >= 80 && tot >= 6) tip = ["🔥", "Great week — you're sticking to the plan. That's how the 90 kg goal gets reached."];
-  else if (c.swap > c.eat) tip = ["🧭", "More swaps than plan meals. Pick the one meal that's hardest and prep it ahead."];
-  if (tip) h += `<div class="insight"><span>${tip[0]}</span><div>${tip[1]}</div></div>`;
-  return h + `</div>`;
-}
-
-/* ================= RECIPE SHEET ================= */
-function recipeSheet(i){
-  const m = dayOf(sel).meals[i], r = rcp(m), ate = mstate(peek(sel), i)?.s === "eat";
-  const got = new Set(), done = new Set();
-  openSheet(`<div class="rc-hero"><div class="rc-em">${r.emoji || m.emoji}</div>
-      <div class="rc-meta"><span class="slot">${m.slot}</span><span>⏱ ${r.mins} min</span><span>${r.steps.length} steps</span><span>1 serving</span></div>
-      <div class="rc-h">${r.title}</div><div class="rc-por">${r.portion}</div></div>
-    <div class="rc-sec"><h4>You need</h4><span id="rcGot">tap to tick off</span></div>
-    <div class="rc-ing">${r.items.map((it, k) => `<button data-rg="${k}"><i></i><span class="n">${it.n}</span><span class="q">${it.s}</span></button>`).join("")}</div>
-    <div class="rc-sec"><h4>Steps</h4><span id="rcDone">tap each step when done</span></div>
-    <div class="rc-steps">${r.steps.map((s, k) => `<button data-rs="${k}" class="${k === 0 ? "cur" : ""}"><span class="no">${k+1}</span><span class="tx">${s}</span></button>`).join("")}</div>
-    ${r.tip ? `<div class="rc-tip"><span>💡</span><div>${r.tip}</div></div>` : ""}
-    <div class="rc-cta"><button id="rcAte" class="${ate ? "done" : ""}">${ate ? "✓ Eaten — nice" : "✓ I ate this"}</button></div>`);
-  const sh = $("sheet"); sh.scrollTop = 0;
-  sh.querySelectorAll("[data-rg]").forEach(b => b.onclick = () => { const k = +b.dataset.rg;
-    got.has(k) ? got.delete(k) : got.add(k); b.classList.toggle("on", got.has(k)); b.querySelector("i").textContent = got.has(k) ? "✓" : "";
-    $("rcGot").textContent = got.size === r.items.length ? "all ready ✓" : `${got.size} of ${r.items.length} ready`; });
-  const steps = [...sh.querySelectorAll("[data-rs]")];
-  steps.forEach(b => b.onclick = () => { const k = +b.dataset.rs;
-    done.has(k) ? done.delete(k) : done.add(k);
-    const next = r.steps.findIndex((_, j) => !done.has(j));
-    steps.forEach((x, j) => { x.classList.toggle("on", done.has(j)); x.classList.toggle("cur", j === next); x.querySelector(".no").textContent = done.has(j) ? "✓" : j + 1; });
-    $("rcDone").textContent = next < 0 ? "all done — enjoy! 🍽️" : `${done.size} of ${r.steps.length} done`;
-    if (next < 0) beep(880, 90); });
-  $("rcAte").onclick = () => { closeSheet(); if (!ate){ beep(880, 80); setMeal(i, {s:"eat"}, "On plan — nice 🍽️"); } };
-}
-
-/* ================= MEAL STATUS SHEETS ================= */
-function setMeal(i, v, msg){ const lg = L(sel); if (v) lg.meals[i] = v; else delete lg.meals[i]; save(); render(); if (msg) toast(msg);
-  if (v && mealsLogged(sel) === NM && mealCounts(sel).eat === NM) { try { confetti(); } catch(e){} } }
-function swapSheet(i){
-  const m = dayOf(sel).meals[i], cur = mstate(peek(sel), i), was = cur && cur.s === "swap" ? cur : null;
-  let q = was ? was.q || "" : "";
-  const alts = [...new Set(D.week.map(d => d.meals.find(x => x.slot === m.slot)).filter(x => x && x.name !== m.name).map(x => x.name))].slice(0, 3);
-  const quick = [...alts, "Ate out", "Shawarma / wrap", "Fast food", "Leftovers", "Home-cooked"];
-  openSheet(`<h3>What did you eat instead?</h3>
-    <div style="color:var(--mut);font-size:14.5px">Planned: ${m.emoji} ${rcp(m).title}</div>
-    <div class="lbl">I had</div>
-    <input class="field" id="swWhat" placeholder="e.g. chicken shawarma" maxlength="60" value="${was ? esc(was.what||"") : ""}">
-    <div class="qchips" style="margin-top:10px">${quick.map(x => `<button data-qc="${esc(x)}">${esc(x)}</button>`).join("")}</div>
-    <div class="lbl">How healthy was it?</div>
-    <div class="rate">${Object.entries(QUAL).map(([k,v]) => `<button data-q="${k}" class="${q===k?"on":""}"><span>${v[0]}</span>${v[1]}</button>`).join("")}</div>
-    <button class="bigbtn" id="swSave" style="background:linear-gradient(140deg,#FF9A3D,#E0661A);color:#fff">Save swap</button>
-    ${was ? `<button class="bigbtn ghost" id="swDel" style="background:var(--card2);color:#fff;margin-top:8px">Remove — not logged</button>` : ""}`);
-  const sh = $("sheet"), inp = $("swWhat");
-  sh.querySelectorAll("[data-qc]").forEach(b => b.onclick = () => { inp.value = b.dataset.qc;
-    sh.querySelectorAll("[data-qc]").forEach(x => x.classList.toggle("on", x === b));
-    if (!q){ q = /Fast food|Shawarma/.test(b.dataset.qc) ? "treat" : /Ate out|Leftovers/.test(b.dataset.qc) ? "ok" : "good";
-      sh.querySelectorAll("[data-q]").forEach(x => x.classList.toggle("on", x.dataset.q === q)); } });
-  sh.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { q = b.dataset.q; sh.querySelectorAll("[data-q]").forEach(x => x.classList.toggle("on", x === b)); });
-  $("swSave").onclick = () => { const what = inp.value.trim() || "Something else"; closeSheet();
-    setMeal(i, {s:"swap", what, q: q || "ok"}, q === "treat" ? "Logged — enjoy it, back on plan next meal 🍔" : "Swap logged ⇄"); };
-  if (was) $("swDel").onclick = () => { closeSheet(); setMeal(i, null, "Cleared"); };
-}
-function skipSheet(i){
-  const m = dayOf(sel).meals[i];
-  openSheet(`<h3>Skipped ${m.slot.toLowerCase()}?</h3>
-    <div style="color:var(--mut);font-size:14.5px;margin-bottom:14px">${m.emoji} ${rcp(m).title} — what happened?</div>
-    <div class="reasons">${REASONS.map(r => `<button data-why="${r[1]}"><span>${r[0]}</span>${r[1]}</button>`).join("")}</div>
-    <button class="bigbtn ghost" id="skNo" style="background:var(--card2);color:#fff">Skip without a reason</button>
-    <div class="note" style="margin-top:12px">Skipping a meal can make you overeat later — a banana or yogurt is better than nothing.</div>`);
-  $("sheet").querySelectorAll("[data-why]").forEach(b => b.onclick = () => { closeSheet(); setMeal(i, {s:"skip", why: b.dataset.why}, "Skip logged ✕"); });
-  $("skNo").onclick = () => { closeSheet(); setMeal(i, {s:"skip"}, "Skip logged ✕"); };
 }
 
 /* ================= CHECK-IN: weight + knee pain ================= */
@@ -1368,7 +1128,7 @@ function rangeDays(){
 function bestStreak(){
   const keys = Object.keys(S.log).sort(); if (!keys.length) return 0;
   let d = dKey(keys[0]), best = 0, run = 0; const end = today();
-  while (d <= end){ if (dayProgress(d).full){ run++; best = Math.max(best, run); } else run = 0; d.setDate(d.getDate() + 1); }
+  while (d <= end){ if (dayProgress(d).full){ run++; best = Math.max(best, run); } else if (dayOf(d).type !== "rest") run = 0; d.setDate(d.getDate() + 1); }
   return best;
 }
 function tipSVG(x, y, txt, W){
@@ -1441,13 +1201,13 @@ function viewHistory(){
   let h = header("History", "Your progress over time");
   h += `<div class="rng">${[[30,"30 days"],[90,"90 days"],[-1,"All time"]].map(([v,l]) => `<button class="${r === v ? "on" : ""}" data-rng="${v}">${l}</button>`).join("")}</div>`;
   // headline numbers for the range
-  let workouts = 0, secs = 0, eat = 0, logged = 0;
-  days.forEach(d => { const lg = peek(d), p = dayProgress(d); if (p.exTot && p.exDone === p.exTot) workouts++; secs += lg.sec || 0;
-    const c = mealCounts(d); eat += c.eat; logged += c.eat + c.swap + c.skip; });
+  let workouts = 0, secs = 0, active = 0;
+  days.forEach(d => { const lg = peek(d), p = dayProgress(d); if (p.full && dayOf(d).type !== "rest") workouts++; secs += lg.sec || 0;
+    if (Object.keys(lg.ex).length) active++; });
   h += `<div class="hstats fade"><div class="stat"><div class="v">${workouts}</div><div class="l">workouts done</div></div>
         <div class="stat"><div class="v">${Math.round(secs/60)}</div><div class="l">minutes trained</div></div>
         <div class="stat fire"><div class="v">${bestStreak()} 🔥</div><div class="l">best streak (days)</div></div>
-        <div class="stat"><div class="v">${logged ? Math.round(100 * eat / logged) + "%" : "–"}</div><div class="l">meals on plan</div></div></div>`;
+        <div class="stat"><div class="v">${active}</div><div class="l">active days</div></div></div>`;
   // weight
   const kgs = series("kg"), now = kgs.length ? kgs[kgs.length-1].v : null, startKg = kgs.length ? Math.max(kgs[0].v, START_KG) : START_KG, g = goalKg();
   const lost = now !== null ? startKg - now : 0, prog = now !== null ? Math.max(0, Math.min(1, (startKg - now) / Math.max(.1, startKg - g))) : 0;
@@ -1470,21 +1230,19 @@ function viewHistory(){
   // activity heatmap
   h += `<div class="hcard"><div class="tt">🗓️ Last 12 weeks</div>${heatmap()}</div>`;
   // day log
-  const logged2 = days.slice().reverse().filter(d => { const lg = S.log[iso(d)]; return lg && (Object.keys(lg.ex).length || Object.keys(lg.meals).length || lg.water || typeof lg.kg === "number" || typeof lg.pain === "number"); });
+  const logged2 = days.slice().reverse().filter(d => { const lg = S.log[iso(d)]; return lg && (Object.keys(lg.ex).length || lg.water || typeof lg.kg === "number" || typeof lg.pain === "number"); });
   h += `<div class="sec-t"><h2>Day by day</h2><span>${logged2.length} day${logged2.length === 1 ? "" : "s"} logged</span></div>`;
   if (!logged2.length) h += `<div class="hempty">Nothing logged in this range yet.</div>`;
   h += logged2.slice(0, 40).map(d => { const lg = peek(d), p = dayProgress(d), day = dayOf(d), P = PLAN[day.type];
-    const ml = day.meals.map((m,i) => { if (!mealOn(i)) return ""; const st = mstate(lg,i); return st ? SICO[st.s] : "·"; }).join("");
     const tags = [];
-    if (p.exTot) tags.push(`💪 ${p.exDone}/${p.exTot}`);
-    tags.push(`<span class="ml">🍽 ${ml}</span>`);
+    if (p.exTot) tags.push(`${day.type === "rest" ? "🧘" : day.type === "walk" ? "🚶" : "💪"} ${p.exDone}/${p.exTot}`);
     if (lg.water) tags.push(`💧 ${fmtL(lg.water)}`);
     if (lg.sec) tags.push(`⏱ ${Math.max(1, Math.round(lg.sec/60))} min`);
     if (typeof lg.kg === "number") tags.push(`⚖️ ${fmtKg(lg.kg)}`);
     if (typeof lg.pain === "number") tags.push(`🦵 ${lg.pain}/10`);
     return `<div class="hday" data-open="${iso(d)}">${ringSVG(p.frac, 42, 4.5, p.full ? "#1FC7A6" : "#62A8FF", Math.round(p.frac*100))}
       <div class="bd"><div class="nm">${d.toLocaleDateString("en-GB",{weekday:"short", day:"numeric", month:"short"})} · ${P.title}</div>
-      <div class="tags">${tags.map(t => t.startsWith("<span") ? t.replace('class="ml"','class="ml"') : `<span>${t}</span>`).join("")}</div></div></div>`; }).join("");
+      <div class="tags">${tags.map(t => `<span>${t}</span>`).join("")}</div></div></div>`; }).join("");
   h += `<div class="note">All history is saved on this phone only.</div>`;
   return h;
 }
@@ -1494,7 +1252,6 @@ function viewSettings(){
   const num = (k, v, step, unit) => `<div class="num"><button data-num="${k}" data-d="${-step}">−</button><b>${v}${unit}</b><button data-num="${k}" data-d="${step}">+</button></div>`;
   return header("Settings", "Make it yours") + `
     <div class="card"><div class="set-row"><div class="l"><b>Beeps</b><span>Tick every second, chime at the end</span></div>${tg("beep", s.beep)}</div></div>
-    <div class="card"><div class="set-row"><div class="l"><b>Shuffle meals every week</b><span>${s.shuffle ? "Each week gets a new mix of your 19 recipes" : "Same week of meals on repeat"}</span></div>${tg("shuffle", s.shuffle)}</div></div>
     <div class="card"><div class="set-row"><div class="l"><b>Sunday walk</b><span>Default length</span></div>${num("walk", s.walk, 5, " min")}</div>
       <div class="set-row"><div class="l"><b>Goal weight</b><span>Shown on the History chart</span></div>${num("goal", s.goal, 1, " kg")}</div></div>
     <div class="card"><b>How the timer works</b><div style="color:var(--mut);font-size:14px;line-height:1.6;margin-top:6px">
@@ -1535,7 +1292,7 @@ bkInput.onchange = () => { const f = bkInput.files && bkInput.files[0]; bkInput.
   r.readAsText(f); };
 function render(){
   const app = $("app");
-  app.innerHTML = tab === "today" ? viewToday() : tab === "meals" ? viewMeals() : tab === "week" ? viewWeek() : tab === "history" ? viewHistory() : viewSettings();
+  app.innerHTML = tab === "today" ? viewToday() : tab === "week" ? viewWeek() : tab === "history" ? viewHistory() : viewSettings();
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
 }
 
@@ -1575,12 +1332,6 @@ $("app").addEventListener("click", e => {
   if ((el = q("[data-date]"))){ sel = new Date(el.dataset.date + "T12:00:00"); render(); return; }
   if ((el = q("[data-open]"))){ sel = new Date(el.dataset.open + "T12:00:00"); tab = "today"; render(); scrollTo(0,0); return; }
   if ((el = q("[data-chk]"))){ const id = el.dataset.chk, on = !peek(sel).ex[id]; markEx(id, on); if (on){ beep(880,80); toast("Nice — ticked ✓"); } return; }
-  if ((el = q("[data-mact]"))){ const [i, k] = el.dataset.mact.split(":"), cur = mstate(peek(sel), i);
-    if (k === "eat"){ if (cur && cur.s === "eat") setMeal(i, null, "Cleared"); else { beep(880,80); setMeal(i, {s:"eat"}, "On plan — nice 🍽️"); } }
-    else if (k === "swap") swapSheet(+i);
-    else if (cur && cur.s === "skip") setMeal(i, null, "Cleared");
-    else skipSheet(+i);
-    return; }
   if ((el = q("[data-ci]"))){ if (el.dataset.today) sel = today(); el.dataset.ci === "kg" ? kgSheet() : painSheet(); return; }
   if ((el = q("[data-tip]"))){ const [c, i] = el.dataset.tip.split(":"); hTip[c] = +i; render(); return; }
   if ((el = q("[data-rng]"))){ S.hRange = +el.dataset.rng; hTip = {}; save(); render(); return; }
@@ -1590,8 +1341,6 @@ $("app").addEventListener("click", e => {
   if ((el = q("[data-gchk]"))){ const g = el.dataset.gchk, on = !grpDone(sel, g); setGrp(g, on); if (on){ beep(880,80); toast("Stretched ✓"); } return; }
   if ((el = q("[data-sgo]"))) return startWorkout(el.dataset.sgo);
   if ((el = q("[data-grp]"))){ stretchSheet(el.dataset.grp); return; }
-  if ((el = q("[data-fast]"))){ fastSheet(); return; }
-  if ((el = q("[data-meal]"))){ recipeSheet(+el.dataset.meal); return; }
   if ((el = q("[data-ex]"))){ exSheet(el.dataset.ex); return; }
   if ((el = q("[data-walk]"))){ S.settings.walk = +el.dataset.walk; save(); render(); return; }
   if ((el = q("[data-tg]"))){ const k = el.dataset.tg; S.settings[k] = !S.settings[k]; save(); render(); if (k === "beep" && S.settings.beep){ audioUnlock(); beep(880, 90); } return; }
