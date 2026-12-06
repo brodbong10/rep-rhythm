@@ -180,6 +180,12 @@ input,textarea{user-select:text;-webkit-user-select:text}
 .w7 .d{font-size:10.5px;color:var(--dim);font-weight:700}
 .w7 .c.on .b{background:linear-gradient(#8CC4FF,#2F7BF6)}
 .w7 .c.on .v,.w7 .c.on .d{color:#cfe3ff}
+.bk-ic{width:46px;height:46px;border-radius:14px;background:rgba(98,168,255,.14);display:grid;place-items:center;font-size:22px;flex:none}
+.bk-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.bk-row button{padding:13px 8px;border-radius:14px;font-weight:800;font-size:15px;background:linear-gradient(140deg,#2F7BF6,#1F3FA8);color:#fff}
+.bk-row button.alt{background:var(--card2);color:#cfe3ff}
+.bk-row button:active{transform:scale(.97)}
+.bk-last{font-size:12px;color:var(--dim);margin-top:10px;text-align:center}
 .wbtn{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;margin-top:14px}
 .wbtn button{padding:10px 4px;border-radius:12px;background:rgba(98,168,255,.12);color:#cfe3ff;font-weight:750;font-size:13px;line-height:1.2;transition:.15s}
 .wbtn button small{display:block;font-size:11px;color:var(--mut);font-weight:650;margin-top:1px}
@@ -509,7 +515,7 @@ window.addEventListener("error", e => { const m = (e.message || "Error") + (e.li
 window.addEventListener("unhandledrejection", e => rrErrs.push("Promise: " + (e.reason && e.reason.message || e.reason)));
 setTimeout(() => { const a = document.getElementById("app"); if (a && !a.children.length) rrFail("The app didn't start. " + (rrErrs[0] || "No error was reported.")); }, 3000);
 </script>
-<script src="data.js?v=23"></script>
+<script src="data.js?v=24"></script>
 <script>if (!window.RR_DATA) { rrFail("The meal data didn't load. Check your internet, then tap Reload."); throw new Error("data.js missing"); }</script><script>
 "use strict";
 /* ================= PLAN ================= */
@@ -1369,11 +1375,39 @@ function viewSettings(){
     <div class="card"><b>How the timer works</b><div style="color:var(--mut);font-size:14px;line-height:1.6;margin-top:6px">
       1 rep = the move done <b style="color:#fff">one time</b>, start to finish. The timer shows <b style="color:#fff">Rep 3 of 10</b>, counts each move for you,
       runs the rest, and tells you when to switch legs. Holds count <b style="color:#fff">up</b> (1-2-3-4-5) — everything else counts <b style="color:#fff">down</b>.</div></div>
+    <div class="card bk"><div style="display:flex;gap:12px;align-items:center"><div class="bk-ic">🗂️</div>
+      <div style="flex:1;min-width:0"><b>Backup</b><div style="color:var(--mut);font-size:13px;line-height:1.4;margin-top:2px">Your records live only on this phone. Save a copy to Files, iCloud or WhatsApp — restore it on a new phone.</div></div></div>
+      <div class="bk-row"><button id="bkSave">⬇&nbsp; Save backup</button><button id="bkLoad" class="alt">⬆&nbsp; Restore</button></div>
+      <div class="bk-last">${S.lastBackup ? `Last backup: ${new Date(S.lastBackup).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})} · ${bkDays()} days of records` : `No backup yet · ${bkDays()} days of records on this phone`}</div></div>
     <button class="danger" id="resetWeek">Reset this week's ticks</button>
     <button class="danger" id="resetAll">Erase everything</button>
     <div class="note">Rep Rhythm · progress is saved only on this phone.<br>Exercise pictures: your own reference images.</div>`;
 }
 
+/* ---- backup: one small JSON file with everything (settings + all days) ---- */
+const bkDays = () => Object.keys(S.log || {}).length;
+async function saveBackup(){
+  S.lastBackup = Date.now(); save();
+  const name = `rep-rhythm-backup-${iso(today())}.json`;
+  const txt = JSON.stringify({app:"rep-rhythm", v:1, saved:new Date().toISOString(), data:S});
+  const file = new File([txt], name, {type:"application/json"});
+  try { if (navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:"Rep Rhythm backup"}); toast("Backup ready ✓"); render(); return; } }
+  catch(e){ if (e && e.name === "AbortError"){ render(); return; } }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast("Backup saved ✓"); render();
+}
+const bkInput = Object.assign(document.createElement("input"), {type:"file", accept:".json,application/json,text/plain"});
+bkInput.style.display = "none"; document.body.appendChild(bkInput);
+bkInput.onchange = () => { const f = bkInput.files && bkInput.files[0]; bkInput.value = ""; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { let j; try { j = JSON.parse(r.result); } catch(e){ j = null; }
+    const d = j && (j.data || j);
+    if (!d || typeof d.log !== "object"){ alert("That file isn't a Rep Rhythm backup."); return; }
+    const days = Object.keys(d.log).length, when = j.saved ? new Date(j.saved).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) : "an unknown date";
+    if (!confirm(`Restore the backup from ${when}? (${days} days of records)\n\nThis replaces what is on this phone now.`)) return;
+    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){ alert("Couldn't save — Safari is blocking storage."); return; }
+    location.reload(); };
+  r.readAsText(f); };
 function render(){
   const app = $("app");
   app.innerHTML = tab === "today" ? viewToday() : tab === "meals" ? viewMeals() : tab === "week" ? viewWeek() : tab === "history" ? viewHistory() : viewSettings();
@@ -1441,6 +1475,8 @@ $("app").addEventListener("click", e => {
   if (q("#walk")) return startWalk();
   if (q("#ice")) return startIce();
   if (q("#hideInstall")){ S.hideInstall = true; save(); render(); return; }
+  if (q("#bkSave")) return saveBackup();
+  if (q("#bkLoad")) return bkInput.click();
   if (q("#resetWeek")){ if (confirm("Clear all ticks for this week?")){ weekDates(sel).forEach(d => delete S.log[iso(d)]); save(); render(); toast("Week cleared"); } return; }
   if (q("#resetAll")){ if (confirm("Erase all progress and settings?")){ try { localStorage.removeItem(KEY); } catch(e){} location.reload(); } return; }
 });
